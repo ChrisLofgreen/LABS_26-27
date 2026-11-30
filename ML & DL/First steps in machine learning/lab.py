@@ -155,18 +155,18 @@ df = pd.read_csv(DATA / "apartments.csv")
 # Extra.
 #  - Im gonna test if i can do something with the columns from question 5
 
-modded_data = df.copy()
-modded_data["fee_per_m2"] = modded_data["monthly_fee_kr"] / modded_data["area_m2"]
+#modded_data = df.copy()
+#modded_data["fee_per_m2"] = modded_data["monthly_fee_kr"] / modded_data["area_m2"]
 
 #print(modded_data.info())
 #print(modded_data["fee_per_m2"].describe())
 
-X = modded_data[["area_m2", "distance_center_km", "fee_per_m2", "balcony", "floor"]]
-y = modded_data["price_kr"]
+#X = modded_data[["area_m2", "distance_center_km", "fee_per_m2", "balcony", "floor"]]
+#y = modded_data["price_kr"]
 
-multi_model = LinearRegression()
+#multi_model = LinearRegression()
 
-multi_model.fit(X, y)
+#multi_model.fit(X, y)
 
 #print(round(multi_model.intercept_)) # 1 100 496
 
@@ -177,15 +177,16 @@ multi_model.fit(X, y)
 #print(round(multi_model.coef_[4])) # 10 511 floor
 
 
-per_std = (pd.Series(multi_model.coef_, index=X.columns) * X.std()).abs().sort_values(ascending=False).round(1)
+#per_std = (pd.Series(multi_model.coef_, index=X.columns) * X.std()).sort_values(ascending=False).round(1)
 
-print(per_std)
+#print(per_std)
 
 #area_m2               843 176.0
-#distance_center_km    342 772.0
+#distance_center_km    342 772.0 (Inverse)
 #balcony                79 426.0
-#fee_per_m2             44 823.0
+#fee_per_m2             44 823.0 (Inverse)
 #floor                  26 316.0
 
 
-# I was probably wrong, I predicted that fee_per_m2 would have more weight than balcony, and it seems to be the other way around.
+# I was probably wrong, I predicted that fee_per_m2 would have more weight than balcony, and it seems to be the other way around, 
+# at least when comparing the impact of one standard deviation.

@@ -1,6 +1,7 @@
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
 import sklearn
 import seaborn as sns
 
@@ -70,11 +71,54 @@ df = pd.read_csv(DATA / "apartments.csv")
 
 #sns.scatterplot(data=m2_price, x="area_m2", y="price_kr", alpha=0.5, ax=ax) 
 
-#ax.set_title("")
+#ax.set_title("the dataset shows a positive correlation between price and apartment-size in Uppsala")
 #ax.set_xlabel("Size in m2")
 #ax.set_ylabel("Price in MSEK")
-#ax.set_yticks([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5])
 #ax.set_xticks([20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130])
+#ax.set_yticks([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5])
 
 #plt.show()
 
+
+# 8.
+
+
+#X = df[["area_m2"]]
+#y = df["price_kr"]
+
+#m2_price_model = LinearRegression()
+
+#m2_price_model.fit(X, y)
+
+#print(round(m2_price_model.coef_[0]))  # 38 172
+#print(round(m2_price_model.intercept_)) # 494 309
+
+
+# 9.
+
+#price_70 = m2_price_model.predict(pd.DataFrame({"area_m2": [70]}))[0]
+
+#print(round(price_70)) # 3 166 355
+
+
+# 10.
+
+#prices = m2_price_model.predict(pd.DataFrame({"area_m2": [30, 70, 120]}))
+
+#for price in prices:
+#    print(round(price))
+
+# 30 - 1 639 472
+# 70 - 3 166 355 (1 639 472 + 1 526 883 = 3 166 355)
+# 120 - 5 074 959 (3 166 355 + 1 908 604 = 5 074 959)
+# coef * 40 = 1 526 883
+# coef * 50 = 1 908 604
+
+#print(round(m2_price_model.coef_[0] * 40))
+#print(round(m2_price_model.coef_[0] * 50))
+
+
+# The differances matches very well (the model calculates linear regression)
+
+
+11.

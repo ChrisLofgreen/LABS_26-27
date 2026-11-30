@@ -118,7 +118,74 @@ df = pd.read_csv(DATA / "apartments.csv")
 #print(round(m2_price_model.coef_[0] * 50))
 
 
-# The differances matches very well (the model calculates linear regression)
+# The differances matches very well as the model calculates linear regression
 
 
-11.
+# 11.
+
+
+#X = df[["area_m2", "distance_center_km"]]
+#y = df["price_kr"]
+
+#m2_distance_price_model = LinearRegression()
+
+#m2_distance_price_model.fit(X, y)
+
+#print(round(m2_distance_price_model.coef_[0]))  # 38 993
+#print(round(m2_distance_price_model.intercept_)) # 886 175
+
+
+#price_70_1 = m2_distance_price_model.predict(pd.DataFrame({
+#    "area_m2": [70],
+#    "distance_center_km": 1
+#    }))
+
+#price_70_8 = m2_distance_price_model.predict(pd.DataFrame({
+#    "area_m2": [70],
+#    "distance_center_km": 8
+#    }))
+
+#print(round(price_70_1[0])) # 3 502 956
+#print(round(price_70_8[0])) # 2 714 094
+#print(round(price_70_1[0]) - round(price_70_8[0])) # 788 862
+
+# The difference between 1 and 8 km is about 788 862:-
+
+
+# Extra.
+#  - Im gonna test if i can do something with the columns from question 5
+
+modded_data = df.copy()
+modded_data["fee_per_m2"] = modded_data["monthly_fee_kr"] / modded_data["area_m2"]
+
+#print(modded_data.info())
+#print(modded_data["fee_per_m2"].describe())
+
+X = modded_data[["area_m2", "distance_center_km", "fee_per_m2", "balcony", "floor"]]
+y = modded_data["price_kr"]
+
+multi_model = LinearRegression()
+
+multi_model.fit(X, y)
+
+#print(round(multi_model.intercept_)) # 1 100 496
+
+#print(round(multi_model.coef_[0])) # 39 418 Area
+#print(round(multi_model.coef_[1])) # -116 324 Distance
+#print(round(multi_model.coef_[2])) # -6 251 Fee/m2
+#print(round(multi_model.coef_[3])) # 159 809 balcony
+#print(round(multi_model.coef_[4])) # 10 511 floor
+
+
+per_std = (pd.Series(multi_model.coef_, index=X.columns) * X.std()).abs().sort_values(ascending=False).round(1)
+
+print(per_std)
+
+#area_m2               843 176.0
+#distance_center_km    342 772.0
+#balcony                79 426.0
+#fee_per_m2             44 823.0
+#floor                  26 316.0
+
+
+# I was probably wrong, I predicted that fee_per_m2 would have more weight than balcony, and it seems to be the other way around.

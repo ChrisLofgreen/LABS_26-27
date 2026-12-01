@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
 DATA = Path(__file__).parent
 apartments = pd.read_csv(DATA / "apartments.csv")
 churn = pd.read_csv(DATA / "churn.csv")
@@ -64,7 +65,8 @@ sample1 = model.predict(pd.DataFrame({"area_m2": [65], "rooms": [3], "floor": [2
 
 #print(churn["churned"].value_counts())
 
-# 166 churned(1) and 834(0) stayed
+#(0) 834 stayed
+#(1) 166 churned
 
 
 # 7.
@@ -80,8 +82,42 @@ model = LogisticRegression(max_iter=1000)
 
 model.fit(X_train, y_train)
 
-print(model.score(X_test, y_test)) # Returns 0.86
+#print(model.score(X_test, y_test)) # Returns 0.86
 
 
 # 8.
+
+#for false, true in model.predict_proba(X_test)[:5]:
+#    prediction = "leaves" if true > false else "stays"
+#    print(f"{false:.2f} | {true:.2f} -> {prediction}")
+
+#    Returns:
+# 0.96 | 0.04 -> stays
+# 0.98 | 0.02 -> stays
+# 0.70 | 0.30 -> stays
+# 0.96 | 0.04 -> stays
+# 0.67 | 0.33 -> stays
+
+# For the first 5 customers in the test set, the model predicts that they will stay(churn False) with probabilities: 96%, 98%, 70%, 96% and 67%.
+# The probabilities of leaving: 4%, 2%, 30%, 4% and 33%.
+
+
+# 9.
+
+X = churn[["months_as_customer", "orders_last_year", "avg_order_value", "days_since_last_order", "newsletter", "support_tickets"]]
+
+y = churn["churned"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+X, y, test_size=0.2, random_state=42, stratify=y)
+
+model = DecisionTreeClassifier(max_depth=3, random_state=42)   
+
+model.fit(X_train, y_train)
+
+#print(model.score(X_test, y_test)) # Returns 0.855
+
+# The models have similar accuracy score:
+# Logistic Regression = 0.86
+# Decision Tree Classifier = 0.855
 

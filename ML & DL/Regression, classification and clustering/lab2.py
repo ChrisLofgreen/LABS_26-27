@@ -7,6 +7,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.neighbors import KNeighborsClassifier
 DATA = Path(__file__).parent
 apartments = pd.read_csv(DATA / "apartments.csv")
 churn = pd.read_csv(DATA / "churn.csv")
@@ -183,6 +184,57 @@ churn["group"] = model.predict(X_scaled)
 #1         291  0.10              291  11.08             291  460.46
 
 
-# Group 0 (527): Highest churn rate (21%) and marginally the lowest order value (456.33 avg.), and also few orders (5.63 avg.).
+# Group 0 (527): Highest churn rate (21%) and marginally the lowest order value (456.33 avg.), and also fewest orders (5.63 avg.).
 # Group 2 (182): Mid churn rate (15%) but by some margin the highest order value (960.22 avg.), and a moderate number of orders (7.76 avg.).
 # Group 1 (291): Lowest churn rate (10%) and a comparatively low order value (460.46 avg.), but many orders (11.08 avg.).
+
+# A low number of orders is most important factor for churn-rate as this model goes.
+
+
+# 12.
+
+X = churn[["orders_last_year", "avg_order_value"]]
+
+y = churn["churned"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+X_train_scaled = StandardScaler().fit_transform(X_train)
+X_test_scaled = StandardScaler().fit_transform(X_test)
+
+
+model1 = KNeighborsClassifier(n_neighbors=1)
+model1.fit(X_train_scaled, y_train)
+print(model1.score(X_test_scaled, y_test))
+
+
+model5 = KNeighborsClassifier(n_neighbors=5)
+model5.fit(X_train_scaled, y_train)
+print(model5.score(X_test_scaled, y_test))
+
+model5 = KNeighborsClassifier(n_neighbors=5, metric="manhattan", weights="distance")
+model5.fit(X_train_scaled, y_train)
+print(model5.score(X_test_scaled, y_test))
+
+
+model15 = KNeighborsClassifier(n_neighbors=15)
+model15.fit(X_train_scaled, y_train)
+print(model15.score(X_test_scaled, y_test))
+
+model15 = KNeighborsClassifier(n_neighbors=15, metric="euclidean", weights="distance")
+model15.fit(X_train_scaled, y_train)
+print(model15.score(X_test_scaled, y_test))
+
+print(churn.shape)
+
+# 1 returns 0.73
+
+# 5 returns 0.825
+# 5 metric="manhattan", weights="distance" returns 0.83
+
+# 15 returns 0.825
+# 15 metric="euclidean", weights="distance" returns 0.835
+
+# 15 neighbors with euclidean distance and distance weights returns the best score of 0.835.
+# But it is only very marginally better than 5 neighbors with manhattan distance and distance weights which returns 0.83.

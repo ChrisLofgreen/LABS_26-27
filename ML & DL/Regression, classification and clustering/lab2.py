@@ -2,9 +2,11 @@
 
 from pathlib import Path
 import pandas as pd
+from sklearn.cluster import KMeans
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.model_selection import train_test_split
-from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier, export_text
 DATA = Path(__file__).parent
 apartments = pd.read_csv(DATA / "apartments.csv")
 churn = pd.read_csv(DATA / "churn.csv")
@@ -121,3 +123,66 @@ model.fit(X_train, y_train)
 # Logistic Regression = 0.86
 # Decision Tree Classifier = 0.855
 
+
+# 10.
+
+#print(export_text(model, feature_names=list(X.columns)))
+
+# Returns:
+
+# |--- days_since_last_order <= 185.50
+# |   |--- orders_last_year <= 4.50
+# |   |   |--- days_since_last_order <= 78.00
+# |   |   |   |--- class: 0
+# |   |   |--- days_since_last_order >  78.00
+# |   |   |   |--- class: 1
+# |   |--- orders_last_year >  4.50
+# |   |   |--- days_since_last_order <= 97.50
+# |   |   |   |--- class: 0
+# |   |   |--- days_since_last_order >  97.50
+# |   |   |   |--- class: 0
+# |--- days_since_last_order >  185.50
+# |   |--- days_since_last_order <= 245.00
+# |   |   |--- days_since_last_order <= 204.00
+# |   |   |   |--- class: 1
+# |   |   |--- days_since_last_order >  204.00
+# |   |   |   |--- class: 0
+# |   |--- days_since_last_order >  245.00
+# |   |   |--- class: 1
+
+# The first fork is whether the customer has ordered in the last 185.5 days. This could make sense depending on the type of product that is on offer.
+# One does wonder about the signifacance of the .5 days though :)
+# It is slightly wierd that 204-245 days since last order is a 0. That seems like a coincidence, unless there is a specific reason for that (seasonal effects for example).
+
+
+# 11.
+
+
+X = churn[["orders_last_year", "avg_order_value"]]
+
+X_scaled = StandardScaler().fit_transform(X)
+
+model = KMeans(n_clusters=3, n_init=10, random_state=42)
+model.fit(X_scaled)
+
+churn["group"] = model.predict(X_scaled)
+
+#print(churn.groupby("group")[["churned", "orders_last_year", "avg_order_value"]]
+#      .agg(["count", "mean"])
+#      .round(2)
+#      .sort_values(by=("churned", "mean"), ascending=False))
+
+
+# Returns:
+
+#      churned       orders_last_year        avg_order_value        
+#        count  mean            count   mean           count    mean
+#group                                                              
+#0         527  0.21              527   5.63             527  456.33
+#2         182  0.15              182   7.76             182  960.22
+#1         291  0.10              291  11.08             291  460.46
+
+
+# Group 0 (527): Highest churn rate (21%) and marginally the lowest order value (456.33 avg.), and also few orders (5.63 avg.).
+# Group 2 (182): Mid churn rate (15%) but by some margin the highest order value (960.22 avg.), and a moderate number of orders (7.76 avg.).
+# Group 1 (291): Lowest churn rate (10%) and a comparatively low order value (460.46 avg.), but many orders (11.08 avg.).

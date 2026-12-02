@@ -208,8 +208,7 @@ churn["group"] = model.predict(X_scaled)
 #plt.show()
 
 
-
-X = churn[["months_as_customer", "orders_last_year", "avg_order_value", "days_since_last_order", "newsletter", "support_tickets"]]
+X = churn[["orders_last_year", "avg_order_value"]]
 
 y = churn["churned"]
 
@@ -217,40 +216,67 @@ y = churn["churned"]
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y)
 
-X_train_scaled = StandardScaler().fit_transform(X_train)
-X_test_scaled = StandardScaler().fit_transform(X_test)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
 
+print("   ---2 features---")
+print("X_train_scaled shape:", X_train_scaled.shape)
+print("X_test_scaled shape:", X_test_scaled.shape, "\n")
 
 model1 = KNeighborsClassifier(n_neighbors=1)
 model1.fit(X_train_scaled, y_train)
-print(model1.score(X_test_scaled, y_test))
-
+print("n_neighbors = 1:",  model1.score(X_test_scaled, y_test))
 
 model5 = KNeighborsClassifier(n_neighbors=5)
 model5.fit(X_train_scaled, y_train)
-print(model5.score(X_test_scaled, y_test))
-
-model5 = KNeighborsClassifier(n_neighbors=5, metric="manhattan", weights="distance")
-model5.fit(X_train_scaled, y_train)
-print(model5.score(X_test_scaled, y_test))
-
+print("n_neighbors = 5:",  model5.score(X_test_scaled, y_test))
 
 model15 = KNeighborsClassifier(n_neighbors=15)
 model15.fit(X_train_scaled, y_train)
-print(model15.score(X_test_scaled, y_test))
+print("n_neighbors = 15:",  model15.score(X_test_scaled, y_test))
 
-model15 = KNeighborsClassifier(n_neighbors=15, metric="cosine", weights="distance")
+
+X = churn[["orders_last_year", "avg_order_value", "days_since_last_order", "months_as_customer", "newsletter", "support_tickets"]]
+
+y = churn["churned"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\n   ---6 features---\n")
+print("X_train_scaled shape:", X_train_scaled.shape)
+print("X_test_scaled shape:", X_test_scaled.shape, "\n")
+
+model1 = KNeighborsClassifier(n_neighbors=1)
+model1.fit(X_train_scaled, y_train)
+print("n_neighbors = 1:",  model1.score(X_test_scaled, y_test))
+
+model5 = KNeighborsClassifier(n_neighbors=5)
+model5.fit(X_train_scaled, y_train)
+print("n_neighbors = 5:",  model5.score(X_test_scaled, y_test))
+
+model15 = KNeighborsClassifier(n_neighbors=15)
 model15.fit(X_train_scaled, y_train)
-print(model15.score(X_test_scaled, y_test))
+print("n_neighbors = 15:",  model15.score(X_test_scaled, y_test))
 
 
-# 1 returns 0.785
+# With X = "orders_last_year" and "avg_order_value":
 
-# 5 returns 0.835
-# 5 metric="manhattan", weights="distance" returns 0.88
-
-# 15 returns 0.845
-# 15 metric="cosine", weights="distance" returns 0.85
+# n_neighbors=1 returns 0.75
+# n_neighbors=5 returns 0.83
+# n_neighbors=15 returns 0.83
 
 
-# 5 neighbors with manhattan distance and distance weights returns the best score I can find with 0.88
+# With all 6 features:
+
+# n_neighbors = 1: 0.81
+# n_neighbors = 5: 0.865
+# n_neighbors = 15: 0.86
+
+
+# 

@@ -33,8 +33,9 @@ y = apartments["price_kr"]
 X_train, X_test, y_train, y_test = train_test_split(
 X, y, test_size=0.2, random_state=42)
 
-#print(X_train.shape, X_test.shape, y_train.shape, y_test.shape)
+#print("X_train:", X_train.shape[0], "\nX_test:", X_test.shape[0], "\ny_train:", y_train.shape[0], "\ny_test:", y_test.shape[0])
 
+# the training sets (X, y) has 320 and the test sets(X, y) has 80 rows, which is 20% of the total 400 rows.
 
 # 3.
 
@@ -279,4 +280,8 @@ print("n_neighbors = 15:",  model15.score(X_test_scaled, y_test))
 # n_neighbors = 15: 0.86
 
 
-# 
+# With 2 features, the model performs equally well with 5 or 15 neighbors (0.83)
+# With all 6 features, the model gets a slightly better score with 5 neighbors (0.865).
+
+# So what do I choose? 5 gives a slightly better score with 6 features, but more neighbors could reduce the noise.
+# I am not sure...

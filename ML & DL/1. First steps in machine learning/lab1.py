@@ -24,7 +24,7 @@ df = pd.read_csv(DATA / "apartments.csv")
 
 # 3.
 
-#print(df["price_kr"].describe().round(2))
+#print(df[["price_kr"]].describe().round(2))
 # Min = 450000
 # Max = 5460000
 # Mean = 3061000
@@ -32,16 +32,17 @@ df = pd.read_csv(DATA / "apartments.csv")
 
 # 4.
 
-#for district, price in df.groupby("district")["price_kr"].mean().sort_values(ascending=False).round().items():
+#for district, price in df.groupby("district")["price_kr"].mean().sort_values(ascending=False).round().astype(int).items():
 #    print(district, price)
 
 # Returns:
-#Centrum 3409885.0
-#Luthagen 3227333.0
-#Eriksberg 3163194.0
-#Gottsunda 2800741.0
-#Sävja 2718588.0
+#Centrum 3409885
+#Luthagen 3227333
+#Eriksberg 3163194
+#Gottsunda 2800741
+#Sävja 2718588
 
+# Centrum has the highest average price(3409885) and Sävja has the lowest average price(2718588).
 
 # 5.
 
@@ -58,7 +59,7 @@ df = pd.read_csv(DATA / "apartments.csv")
 # b) Supervised - classification
 # c) Unsupervised
 # d) Supervised - regression
-# e) Supervised - clasification
+# e) Supervised - classification
 # f) Unsupervised
 
 
@@ -93,6 +94,9 @@ df = pd.read_csv(DATA / "apartments.csv")
 #print(round(m2_price_model.coef_[0]))  # 38 172
 #print(round(m2_price_model.intercept_)) # 494 309
 
+# This is eqivilent to: price_kr = 38172 × area_m2 + 494309
+# So the regression model predicts that for every extra m2, the price increases by 38 172:- and the base price is 494 309 (0 m2):-
+
 
 # 9.
 
@@ -108,21 +112,19 @@ df = pd.read_csv(DATA / "apartments.csv")
 #for price in prices:
 #    print(round(price))
 
-# 30 - 1 639 472
-# 70 - 3 166 355 (1 639 472 + 1 526 883 = 3 166 355)
-# 120 - 5 074 959 (3 166 355 + 1 908 604 = 5 074 959)
+# 30m2 = 1 639 472
+# 70m2 = 3 166 355 (30m2 + coef * 40 = 3 166 355)
+# 120m2 = 5 074 959 (70m2 + coef * 50 = 5 074 959)
 # coef * 40 = 1 526 883
 # coef * 50 = 1 908 604
 
 #print(round(m2_price_model.coef_[0] * 40))
 #print(round(m2_price_model.coef_[0] * 50))
 
-
-# The differances matches very well as the model calculates linear regression
+# The differences matches very well as the model assumes linear regression
 
 
 # 11.
-
 
 #X = df[["area_m2", "distance_center_km"]]
 #y = df["price_kr"]

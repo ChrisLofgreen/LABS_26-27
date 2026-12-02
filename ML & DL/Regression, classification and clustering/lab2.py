@@ -1,5 +1,6 @@
 
-
+import matplotlib.pyplot as plt
+import seaborn as sns
 from pathlib import Path
 import pandas as pd
 from sklearn.cluster import KMeans
@@ -193,9 +194,25 @@ churn["group"] = model.predict(X_scaled)
 
 # 12.
 
-X = churn[["orders_last_year", "avg_order_value"]]
+#X = churn[["months_as_customer", "orders_last_year", "avg_order_value", "days_since_last_order", "newsletter", "support_tickets"]]
+
+#corr = X.corr()
+
+#fig, ax = plt.subplots(figsize=(8, 6))
+
+#sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm", vmin= -1, vmax= 1, ax=ax)
+
+#ax.set_title("Correlation Matrix of Features", fontsize=16)
+
+#plt.tight_layout()
+#plt.show()
+
+
+
+X = churn[["months_as_customer", "orders_last_year", "avg_order_value", "days_since_last_order", "newsletter", "support_tickets"]]
 
 y = churn["churned"]
+
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y)
@@ -222,19 +239,18 @@ model15 = KNeighborsClassifier(n_neighbors=15)
 model15.fit(X_train_scaled, y_train)
 print(model15.score(X_test_scaled, y_test))
 
-model15 = KNeighborsClassifier(n_neighbors=15, metric="euclidean", weights="distance")
+model15 = KNeighborsClassifier(n_neighbors=15, metric="cosine", weights="distance")
 model15.fit(X_train_scaled, y_train)
 print(model15.score(X_test_scaled, y_test))
 
-print(churn.shape)
 
-# 1 returns 0.73
+# 1 returns 0.785
 
-# 5 returns 0.825
-# 5 metric="manhattan", weights="distance" returns 0.83
+# 5 returns 0.835
+# 5 metric="manhattan", weights="distance" returns 0.88
 
-# 15 returns 0.825
-# 15 metric="euclidean", weights="distance" returns 0.835
+# 15 returns 0.845
+# 15 metric="cosine", weights="distance" returns 0.85
 
-# 15 neighbors with euclidean distance and distance weights returns the best score of 0.835.
-# But it is only very marginally better than 5 neighbors with manhattan distance and distance weights which returns 0.83.
+
+# 5 neighbors with manhattan distance and distance weights returns the best score I can find with 0.88

@@ -113,7 +113,6 @@ cm = confusion_matrix(y_pred=y_pred, y_true=y_test)
 
 # 6.
 
-
 #fig, ax = plt.subplots(figsize=(8, 8))
 #ax.plot(model.loss_curve_)
 #ax.set_xlabel("epoch")
@@ -123,8 +122,34 @@ cm = confusion_matrix(y_pred=y_pred, y_true=y_test)
 
 #plt.show()
 
-# Big dropoff from the start, around epoch 40-50 loss start to decrease very slowly.
-# There are no more epochs after about 350
+#print(model.n_iter_)
+
+# Big dropoff from the start, around epoch 40-50 loss starts to decrease very slowly.
+# The plot seems to show decreasing marginal gains with almost no gain between 300 and 350.
+# It trained 353 epochs.
 
 
 # 7.
+
+#for index, (pred, test) in enumerate(zip(y_pred, y_test)):
+#    if pred != test:
+#        print (index, "|", "Prediction:", pred, ",", "Real:", test)
+
+#36 | Prediction: 8 , Real: 6
+#51 | Prediction: 1 , Real: 8
+#89 | Prediction: 8 , Real: 1
+#127 | Prediction: 1 , Real: 8
+#140 | Prediction: 4 , Real: 0
+#228 | Prediction: 8 , Real: 1
+
+
+#plt.imshow(X_test[36].reshape(8, 8), cmap="Greys")
+
+#plt.show()
+
+# It made 6 errors, the first error was at index 36 where the prediciton was an 8 but the real number was a 6.
+# I think I would have seen the 6 acctually. But it is easier when one knows the answer...
+
+
+# 8.
+

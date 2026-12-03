@@ -5,8 +5,9 @@ from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
-from sklearn.metrics import confusion_matrix
-from sklearn.metrics import ConfusionMatrixDisplay
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, recall_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 DATA = Path(__file__).parent
 digits = load_digits()
 churn = pd.read_csv(DATA / "churn.csv")
@@ -23,12 +24,12 @@ churn = pd.read_csv(DATA / "churn.csv")
 
 # 2.
 
-X = digits.data
+#X = digits.data
 
-y = digits.target
+#y = digits.target
 
-X_train, X_test, y_train, y_test = train_test_split(
-X, y, test_size=0.2, random_state=42, stratify=y)
+#X_train, X_test, y_train, y_test = train_test_split(
+#X, y, test_size=0.2, random_state=42, stratify=y)
 
 #model = LogisticRegression(max_iter=5000)        
 
@@ -39,25 +40,25 @@ X, y, test_size=0.2, random_state=42, stratify=y)
 
 # 3.
 
-X = X / 16
+#X = X / 16
 
-y = digits.target
+#y = digits.target
 
-X_train, X_test, y_train, y_test = train_test_split(
-X, y, test_size=0.2, random_state=42, stratify=y)
+#X_train, X_test, y_train, y_test = train_test_split(
+#X, y, test_size=0.2, random_state=42, stratify=y)
 
-model = MLPClassifier(hidden_layer_sizes=(50,), max_iter=1000, random_state=42)
+#model = MLPClassifier(hidden_layer_sizes=(50,), max_iter=1000, random_state=42)
 
-model.fit(X_train, y_train)
+#model.fit(X_train, y_train)
 
 #print(model.score(X_test, y_test)) # Returns 0.983....
 
 
 # 4.
 
-y_pred = model.predict(X_test)
+#y_pred = model.predict(X_test)
 
-cm = confusion_matrix(y_pred=y_pred, y_true=y_test)
+#cm = confusion_matrix(y_pred=y_pred, y_true=y_test)
 #print(cm)
 
 #[35  0  0  0  1  0  0  0  0  0]
@@ -152,4 +153,40 @@ cm = confusion_matrix(y_pred=y_pred, y_true=y_test)
 
 
 # 8.
+
+X = churn[["months_as_customer", "orders_last_year", "avg_order_value", "days_since_last_order", "newsletter", "support_tickets"]]
+
+y = churn["churned"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+X, y, test_size=0.2, random_state=42, stratify=y)
+
+model_noscale = MLPClassifier(hidden_layer_sizes=(20,), max_iter=1000, random_state=42)
+
+model_noscale.fit(X_train, y_train)
+
+y_pred = model_noscale.predict(X_test)
+
+print(round(model_noscale.score(X_test, y_test), 3))
+print(round(recall_score(y_test, y_pred), 3))
+
+
+
+model = make_pipeline(StandardScaler(), 
+                      MLPClassifier(hidden_layer_sizes=(20,), max_iter=1000, random_state=42)
+                      )
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print(round(model_noscale.score(X_test, y_test), 3))
+print(round(recall_score(y_test, y_pred), 3))
+
+
+
+# The accuracy score is the same at 0.85, but recall score doubles from 0.121 to 0.242
+
+
+# 9.
 

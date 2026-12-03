@@ -5,6 +5,8 @@ from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import ConfusionMatrixDisplay
 DATA = Path(__file__).parent
 digits = load_digits()
 churn = pd.read_csv(DATA / "churn.csv")
@@ -28,9 +30,9 @@ y = digits.target
 X_train, X_test, y_train, y_test = train_test_split(
 X, y, test_size=0.2, random_state=42, stratify=y)
 
-model = LogisticRegression(max_iter=5000)        
+#model = LogisticRegression(max_iter=5000)        
 
-model.fit(X_train, y_train)
+#model.fit(X_train, y_train)
 
 #print(model.score(X_test, y_test)) # Returns 0.9583....
 
@@ -38,6 +40,8 @@ model.fit(X_train, y_train)
 # 3.
 
 X = X / 16
+
+y = digits.target
 
 X_train, X_test, y_train, y_test = train_test_split(
 X, y, test_size=0.2, random_state=42, stratify=y)
@@ -51,3 +55,76 @@ model.fit(X_train, y_train)
 
 # 4.
 
+y_pred = model.predict(X_test)
+
+cm = confusion_matrix(y_pred=y_pred, y_true=y_test)
+#print(cm)
+
+#[35  0  0  0  1  0  0  0  0  0]
+#[ 0 34  0  0  0  0  0  0  2  0]
+#[ 0  0 35  0  0  0  0  0  0  0]
+#[ 0  0  0 37  0  0  0  0  0  0]
+#[ 0  0  0  0 36  0  0  0  0  0]
+#[ 0  0  0  0  0 37  0  0  0  0]
+#[ 0  0  0  0  0  0 35  0  1  0]
+#[ 0  0  0  0  0  0  0 36  0  0]
+#[ 0  2  0  0  0  0  0  0 33  0]
+#[ 0  0  0  0  0  0  0  0  0 36]
+
+#ConfusionMatrixDisplay(confusion_matrix=cm).plot()
+
+#plt.show()
+
+
+# prediction errors:
+# True 8, pred 1
+# True 6, pred 8
+# True 1, pred 8
+# True 0, pred 4
+
+
+# 5.
+
+#model5 = MLPClassifier(hidden_layer_sizes=(5,), max_iter=1000, random_state=42)
+#model5.fit(X_train, y_train)
+
+#model20 = MLPClassifier(hidden_layer_sizes=(20,), max_iter=1000, random_state=42)
+#model20.fit(X_train, y_train)
+
+#model100 = MLPClassifier(hidden_layer_sizes=(100,), max_iter=1000, random_state=42)
+#model100.fit(X_train, y_train)
+
+#model100_50 = MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=1000, random_state=42)
+#model100_50.fit(X_train, y_train)
+
+
+#print("(5, ):", round(model5.score(X_test, y_test), 3))
+#print("(20, ):", round(model20.score(X_test, y_test), 3))
+#print("(100, ):", round(model100.score(X_test, y_test), 3))
+#print("(100, 50):", round(model100_50.score(X_test, y_test), 3))
+
+# (5, ): 0.928
+# (20, ): 0.981
+# (100, ): 0.981
+# (100, 50): 0.981
+
+# Appearantly more isn't always better as 20, 100, and two layers show the same result.
+
+
+# 6.
+
+
+#fig, ax = plt.subplots(figsize=(8, 8))
+#ax.plot(model.loss_curve_)
+#ax.set_xlabel("epoch")
+#ax.set_ylabel("loss")
+#ax.set_title("training loss")
+#ax.set_xticks([50, 100, 150, 200, 250, 300, 350, 400])
+
+#plt.show()
+
+# Big dropoff from the start, around epoch 40-50 loss start to decrease very slowly.
+# There are no more epochs after about 350
+
+
+# 7.

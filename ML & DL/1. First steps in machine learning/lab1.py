@@ -179,7 +179,7 @@ df = pd.read_csv(DATA / "apartments.csv")
 #print(round(multi_model.coef_[4])) # 10 511 floor
 
 
-#per_std = (pd.Series(multi_model.coef_, index=X.columns) * X.std()).sort_values(ascending=False).round(1)
+#per_std = (pd.Series(multi_model.coef_, index=X.columns) * X.std()).abs().round(0).astype(int).sort_values(ascending=False)
 
 #print(per_std)
 

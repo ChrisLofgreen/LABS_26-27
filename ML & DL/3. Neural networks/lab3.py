@@ -170,7 +170,7 @@ y_pred = model_noscale.predict(X_test)
 print(round(model_noscale.score(X_test, y_test), 3))
 print(round(recall_score(y_test, y_pred), 3))
 
-
+#-----------------------------------------------------------------------
 
 model = make_pipeline(StandardScaler(), 
                       MLPClassifier(hidden_layer_sizes=(20,), max_iter=1000, random_state=42)
@@ -180,13 +180,37 @@ model.fit(X_train, y_train)
 
 y_pred = model.predict(X_test)
 
-print(round(model_noscale.score(X_test, y_test), 3))
+print(round(model.score(X_test, y_test), 3))
 print(round(recall_score(y_test, y_pred), 3))
 
 
 
-# The accuracy score is the same at 0.85, but recall score doubles from 0.121 to 0.242
+# The accuracy score is the same at 0.85, but recall score doubles from 0.121 to 0.242 (with StandardScaler)
 
 
 # 9.
 
+X = churn[["months_as_customer", "orders_last_year", "avg_order_value", "days_since_last_order", "newsletter", "support_tickets"]]
+
+y = churn["churned"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+X, y, test_size=0.2, random_state=42, stratify=y)
+
+
+model = make_pipeline(StandardScaler(), 
+                      LogisticRegression(max_iter=1000)
+                      )        
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print(round(model.score(X_test, y_test), 3)) # 0.86
+print(round(recall_score(y_test, y_pred), 3)) # 0.273
+
+
+# The logistic regression model produces a slightly better accuracy score (0.86) and a higher recall score (0.273) which in this case would mean that it would likley be
+# better at finding churners (True positives).
+# Then there is the fact that the neural network might be overkill for this task, it adds complexity but with no obvoius performance benifits.
+# For these reasons i would suggest using the logistic regression model.

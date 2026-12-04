@@ -3,11 +3,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
-from sklearn.neural_network import MLPClassifier
+from sklearn.linear_model import LogisticRegression, LinearRegression
+from sklearn.neural_network import MLPClassifier, MLPRegressor
 from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, recall_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.compose import TransformedTargetRegressor
 DATA = Path(__file__).parent
 digits = load_digits()
 churn = pd.read_csv(DATA / "churn.csv")
@@ -167,8 +168,8 @@ model_noscale.fit(X_train, y_train)
 
 y_pred = model_noscale.predict(X_test)
 
-print(round(model_noscale.score(X_test, y_test), 3))
-print(round(recall_score(y_test, y_pred), 3))
+#print(round(model_noscale.score(X_test, y_test), 3))
+#print(round(recall_score(y_test, y_pred), 3))
 
 #-----------------------------------------------------------------------
 
@@ -180,8 +181,8 @@ model.fit(X_train, y_train)
 
 y_pred = model.predict(X_test)
 
-print(round(model.score(X_test, y_test), 3))
-print(round(recall_score(y_test, y_pred), 3))
+#print(round(model.score(X_test, y_test), 3))
+#print(round(recall_score(y_test, y_pred), 3))
 
 
 
@@ -206,11 +207,77 @@ model.fit(X_train, y_train)
 
 y_pred = model.predict(X_test)
 
-print(round(model.score(X_test, y_test), 3)) # 0.86
-print(round(recall_score(y_test, y_pred), 3)) # 0.273
-
+#print(round(model.score(X_test, y_test), 3)) # 0.86
+#print(round(recall_score(y_test, y_pred), 3)) # 0.273
 
 # The logistic regression model produces a slightly better accuracy score (0.86) and a higher recall score (0.273) which in this case would mean that it would likley be
-# better at finding churners (True positives).
+# better at finding churners (true positives).
 # Then there is the fact that the neural network might be overkill for this task, it adds complexity but with no obvoius performance benifits.
 # For these reasons i would suggest using the logistic regression model.
+
+# 10.
+
+apartments = pd.read_csv(DATA / "apartments.csv")
+
+dummies = pd.get_dummies(apartments[["district"]], dtype=int)
+
+apartments = pd.concat([apartments, dummies], axis=1)
+
+X = apartments[["area_m2", "rooms", "floor", "year_built", "distance_center_km", "balcony", "monthly_fee_kr", 
+                "district_Centrum", "district_Eriksberg", "district_Gottsunda", "district_Luthagen", "district_Sävja"]]
+
+y = apartments["price_kr"]
+
+#print(apartments.info())
+#print(X.head())
+
+X_train, X_test, y_train, y_test = train_test_split(
+X, y, test_size=0.2, random_state=42)
+
+model = make_pipeline(StandardScaler(), 
+                      MLPRegressor(hidden_layer_sizes=(50, 50), max_iter=5000, random_state=42)
+                      )
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print(round(model.score(X_test, y_test), 3)) # 0.696, 0.922 with max_iter=20000, 0.915 with max_iter=50000, 0.864 with max_iter=100000 (still gives ConvergenceWarning)
+
+
+
+model = TransformedTargetRegressor(
+    regressor=make_pipeline(
+        StandardScaler(),
+        MLPRegressor(hidden_layer_sizes=(50, 50), max_iter=5000, random_state=42)
+    ),
+    transformer=StandardScaler()
+)
+
+model.fit(X_train, y_train)
+
+
+print(round(model.score(X_test, y_test), 3)) # 0.91
+
+
+X_train, X_test, y_train, y_test = train_test_split(
+X, y, test_size=0.2, random_state=42)
+
+X = X_train
+y = y_train
+
+model = LinearRegression()
+
+model.fit(X, y)
+
+print(round(model.score(X_test, y_test), 3)) # 0.932
+
+
+
+
+# It seems like the MLP-model can give about the same results without scaling y with more epochs (0.922 with max_iter=20000), At max_iter=5000 it gave 0.696.
+# With scaling y it gave 0.91. 
+# Without scaling y the Stochastic Optimizer never seems to find convergence so the result starts to get worse again after a certain number of epochs. 
+# It just doesnt know when to stop it would seem.
+
+# The LinearRegression model gave 0.932 right out of the box. Which is of course better than any of my GPU-frying experiments :)

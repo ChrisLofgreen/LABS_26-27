@@ -215,6 +215,7 @@ y_pred = model.predict(X_test)
 # Then there is the fact that the neural network might be overkill for this task, it adds complexity but with no obvoius performance benifits.
 # For these reasons i would suggest using the logistic regression model.
 
+
 # 10.
 
 apartments = pd.read_csv(DATA / "apartments.csv")
@@ -244,7 +245,7 @@ y_pred = model.predict(X_test)
 
 print(round(model.score(X_test, y_test), 3)) # 0.696, 0.922 with max_iter=20000, 0.915 with max_iter=50000, 0.864 with max_iter=100000 (still gives ConvergenceWarning)
 
-
+#------------------------------------------------------------------
 
 model = TransformedTargetRegressor(
     regressor=make_pipeline(
@@ -259,25 +260,22 @@ model.fit(X_train, y_train)
 
 print(round(model.score(X_test, y_test), 3)) # 0.91
 
+#------------------------------------------------------------------
 
 X_train, X_test, y_train, y_test = train_test_split(
 X, y, test_size=0.2, random_state=42)
 
-X = X_train
-y = y_train
-
 model = LinearRegression()
 
-model.fit(X, y)
+model.fit(X_train, y_train)
 
 print(round(model.score(X_test, y_test), 3)) # 0.932
 
 
 
-
 # It seems like the MLP-model can give about the same results without scaling y with more epochs (0.922 with max_iter=20000), At max_iter=5000 it gave 0.696.
-# With scaling y it gave 0.91. 
+# With scaling y it gave 0.91 at max_iter=5000. 
 # Without scaling y the Stochastic Optimizer never seems to find convergence so the result starts to get worse again after a certain number of epochs. 
 # It just doesnt know when to stop it would seem.
 
-# The LinearRegression model gave 0.932 right out of the box. Which is of course better than any of my GPU-frying experiments :)
+# The LinearRegression model gives 0.932 right out of the box. Which is of course better than MLP-model with scaled y or any of my CPU/GPU-frying experiments :)

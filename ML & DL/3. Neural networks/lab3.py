@@ -5,7 +5,7 @@ from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.neural_network import MLPClassifier, MLPRegressor
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, recall_score
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, recall_score, PredictionErrorDisplay
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.compose import TransformedTargetRegressor
@@ -243,14 +243,14 @@ model.fit(X_train, y_train)
 
 y_pred = model.predict(X_test)
 
-print(round(model.score(X_test, y_test), 3)) # 0.696, 0.922 with max_iter=20000, 0.915 with max_iter=50000, 0.864 with max_iter=100000 (still gives ConvergenceWarning)
+#print(round(model.score(X_test, y_test), 3)) # 0.696, 0.922 with max_iter=20000, 0.915 with max_iter=50000, 0.864 with max_iter=100000 (still gives ConvergenceWarning)
 
 #------------------------------------------------------------------
 
 model = TransformedTargetRegressor(
     regressor=make_pipeline(
         StandardScaler(),
-        MLPRegressor(hidden_layer_sizes=(50, 50), max_iter=5000, random_state=42)
+        MLPRegressor(hidden_layer_sizes=(40, 60), activation="identity", max_iter=5000, random_state=42)
     ),
     transformer=StandardScaler()
 )
@@ -258,7 +258,7 @@ model = TransformedTargetRegressor(
 model.fit(X_train, y_train)
 
 
-print(round(model.score(X_test, y_test), 3)) # 0.91
+#print(round(model.score(X_test, y_test), 3)) # 0.91, 0.933 with identity activation
 
 #------------------------------------------------------------------
 
@@ -269,7 +269,16 @@ model = LinearRegression()
 
 model.fit(X_train, y_train)
 
-print(round(model.score(X_test, y_test), 3)) # 0.932
+#print(round(model.score(X_test, y_test), 3)) # 0.932
+
+
+#PredictionErrorDisplay.from_estimator(
+#    model,
+#    X_test,
+#    y_test,
+#    kind="actual_vs_predicted"
+#)
+#plt.show()
 
 
 

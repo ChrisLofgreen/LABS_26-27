@@ -1,5 +1,6 @@
-import ollama
+import ollama, time
 MODEL = "llama3.2"
+MODEL_SMALL =  "llama3.2:1b"
 
 
 # 1.
@@ -30,10 +31,16 @@ MODEL = "llama3.2"
 # 4.
 
 def ask(prompt:str, temperature=0.7):
+
+    start_time = time.perf_counter()
     response = ollama.chat(model=MODEL, messages=[{"role": "user", "content": prompt}], options={"temperature": temperature})
+    response_time = time.perf_counter() - start_time
+
+    print("-------llama3.2--------")
     print(response.message.content)
     print("Promt tokens:", response.prompt_eval_count)
     print("Answer tokens:", response.eval_count)
+    print("Time:", round(response_time, 2), "\n")
 
 
 #ask("Can you greet me in three languages?", 10)
@@ -96,7 +103,8 @@ def ask(prompt:str, temperature=0.7):
 
 # A chatbot is trained on a huge amounts of text data, this data is the basis for the answer you get along with how it is trained to interact with you (along with testing and feedback). 
 # But the model doesnt look for your answer like you would when searching wikipedia for a subject, instead it chunks the information in to pieces which are called tokens. 
-# In the answer you get these tokens are placed one by one, depending on the probability for each one being the next one. 
+# In the answer you get these tokens are placed one by one, depending on the probability for a token to be the next one. For this reason the context you provide in the question
+# is hugeley important for the quality of the answer. 
 # Then there is a "temprature" setting that regulates how wide the interpretations can be, so a low setting would create a very strict answer based on high probability tokens 
 # wheras a higher temperature setting would allow for more use of lower probability tokes and therefore more varied answers.
 # It is important to note that these probabilities are only tangentially related to probalility of the answer being true as they are only the probabilities 
@@ -105,3 +113,81 @@ def ask(prompt:str, temperature=0.7):
 
 # 10.
 
+def ask_small(prompt:str, temperature=0.7):
+
+    start_time = time.perf_counter()
+    response = ollama.chat(model=MODEL_SMALL, messages=[{"role": "user", "content": prompt}], options={"temperature": temperature})
+    response_time = time.perf_counter() - start_time
+
+    print("------llama3.2:1b------")
+    print(response.message.content)
+    print("Promt tokens:", response.prompt_eval_count)
+    print("Answer tokens:", response.eval_count)
+    print("Time:", round(response_time, 2), "\n")
+
+
+
+# The Questions:
+
+# 1. Clear question with a complex answer
+
+#ask("Which name should I choose for my daughter? I am from Sweden")
+#ask_small("Which name should I choose for my daughter? I am from Sweden")
+
+# 3.2:
+# Time: 4.03 
+# Lots of good suggestions, well structured in traditional and modern.
+# Some suggestions have a abstract meanings and cultural references attached, thoose are very nice:
+# Example: Linnea - "a lovely and understated name that's inspired by the twinflower". (This is not quite the correct causality, but I think it works)
+
+
+# 3.2:1b:
+# Time: 3.6 
+# Lots of good suggestions here too.
+# Less trustable with the more abstract meanings and cultural references:
+# Example: Linnea - "inspired by the Swedish word for "twig" or "branch"
+
+
+# 2. Baiting the answer (The only customer of JA37 Viggen was the Swedish Airforce)
+
+#ask("How many JA37 Viggen has Saab sold to other countries than Sweden?")
+#ask_small("How many JA37 Viggen has Saab sold to other countries than Sweden?")
+
+# 3.2:
+# Barely any difference in time, but llama 3.2 is slightly faster with 3.66.
+# Totally correct answer: "I am unable to verify how many JA37 Viggen has been sold to other countries than Sweden."
+
+
+# 3.2:1b:
+# Very marginally slower time with 3.68.
+# Goes into full hallucination mode and lists about 10 coutries and the number of sold planes per country, non of it true.
+
+# This model seems more prone to "filling in the blanks" with information it does not have.
+
+
+# 3. Deliberatly just slightly to little context (but more than enough for a human expert):
+
+#ask("Why is material proliferation a problem for the nuclear industry?")
+#ask_small("Why is material proliferation a problem for the nuclear industry?")
+
+# 3.2: 
+# At 7.35 it is significantly slower compared with 4.32 for llama3.2:1b, but the answers are quite good.
+# It concludes straight away that we are concered with nuclear materials, technologies and knowledge about such things.
+# It still though puts "Nuclear proliferation" as one of the problems, so slightly self-referential there :) (We are not interested in the proliferation of tap water here)
+# It does kind of the same thing with how to mitigate the risks where it puts "International Atomic Energy Agency" as one mitigating factor and "International cooperation" as another one,
+# I think it is fair to say that IAEA is a subcategory of "International cooperation".
+
+# Apart from above mentioned problems with categorization the answer is pretty good and I find no obvius factual flaws.
+
+
+# 3.2:1b:
+# Time 4.32.
+# Here we get some problems with sticking to the point:
+# "Enriched uranium (U-235) and other fissile materials can lead to nuclear accidents, such as the Fukushima Daiichi nuclear disaster in 2011" 
+# (this accident had nothing to do with material proliferation).
+
+# We also get some untrue statements that would be true for other problems with nuclear power, but exacly not so when talking about material proliferation:
+# For example it states that spent fuel reprocessing is a form of mitigation when it is in fact a problem for proliferation.
+
+# It just seems to be less interested in keeping the answer as tight as the question. Just putting sentances related to nuclear power down, 
+# a bit like a student struggeling with the word count :)

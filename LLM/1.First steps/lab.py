@@ -81,15 +81,27 @@ def ask(prompt:str, temperature=0.7):
 
 # 8.
 
-#ask("How many times does the letter r appear in the word strawberry?", 0)
+#ask("How many times does the letter r appear in the word strawberry?")
 
 # print("strawberry".count("r"))
 
-# Python returns 3 of course. The LLM says 3 most of the time but sometimes settles on 2 :)
-# It has to do with how it splits the string into tokens. It seems to split it into more tokens when it gets it right, 18 for true vs 16 for the false answer, 
-# 17 tokens occurs in both true and false answers. On higher temprature settings 18 can be wrong also.
-# If i put temperature to 0 it answers 2 (wrong) all the time and always uses 16 tokens.
+# Python returns 3 of course. The LLM says 3 most of the time but sometimes settles on 2 with temp 0.7 :)
+# It has to do with how it splits the string into tokens and how liberal it then is with interpretation. 
+# It seems to split it into more tokens when it gets it right, 18 for true vs 16 for the false answer on temp 0.7, 
+# 17 tokens occurs in both true and false answers. On higher temprature settings 18 can also be wrong, likley having to do with the "liberal interpretation" element.
+# If I put temperature to 0 it answers 2 (wrong) all the time and always uses 16 tokens (you cant blame it for not being consistant :) ).
 
 
 # 9.
+
+# A chatbot is trained on a huge amounts of text data, this data is the basis for the answer you get along with how it is trained to interact with you (along with testing and feedback). 
+# But the model doesnt look for your answer like you would when searching wikipedia for a subject, instead it chunks the information in to pieces which are called tokens. 
+# In the answer you get these tokens are placed one by one, depending on the probability for each one being the next one. 
+# Then there is a "temprature" setting that regulates how wide the interpretations can be, so a low setting would create a very strict answer based on high probability tokens 
+# wheras a higher temperature setting would allow for more use of lower probability tokes and therefore more varied answers.
+# It is important to note that these probabilities are only tangentially related to probalility of the answer being true as they are only the probabilities 
+# of that particular token being the next one. Therefore a higher temperature could in fact generate a more correct answer.
+
+
+# 10.
 

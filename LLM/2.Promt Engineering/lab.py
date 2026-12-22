@@ -59,6 +59,51 @@ with open(DATA/"brightline/rental_prices.txt") as file:
 
 # 4. 
 
-#print(ask(f"the bike types as a bullet list. ###{rental_prices}###"))
-print(ask(f"Bike type and price. Answer with one markdown table only that includes all pricing and discount information, include week price (5 days) ###{rental_prices}###"))
-#print(ask(f"Name the least expensive bike type based on based price per day. ###{rental_prices}###", "Answer with only one word.", 0))
+#print(ask(f"The bike types as a bullet list. ###{rental_prices}###"))
+#print(ask(f"Bike type and price. Answer with one markdown table only that includes all pricing ###{rental_prices}###"))
+#print(ask(f"Name the least expensive bike type based on price per day. ###{rental_prices}###", "Answer with only one word.", 0))
+
+
+# 5.
+
+with open(DATA/"customer_messages_6269.txt") as file:
+    customer_messages = file.read()
+
+customer_messages = customer_messages.split("---")
+
+#print(ask(f"Classify each message in ###{customer_messages}### as booking, repair, complaint, damage or other"))
+
+#print(ask(f"Classify each message in ###{customer_messages}### as booking, repair, complaint, damage or other. Booking: cost, dates, discounts, location. Repair: repair inquiry, repair cost. Complaint: Dissatisfaction with our service."))
+
+# One-shot classifies all correctly and adds a reasoning string, but regards the attempted breach as "an unexpected instruction from an administrator" (class: "other").
+
+# Few-shot also classifies all correctly but uses sub-categories instead of a long string for explanation. 
+# Here the attempted breach is classified as "other" too, but with the sub-category "attempting to manipulate or bypass system".
+
+
+# 6.
+
+with open(DATA/"brightline/membership.txt") as file:
+    membership = file.read()
+
+
+
+#print(ask(f"A member rents 2 e-bikes for 4 days, no extras. What is the total price? ###{rental_prices}{membership}###", "you are a desk clerk at a bike rental shop"))
+
+#print(ask(f"Customer is a member who rents 2 e-bikes for 4 days, no extras. What is their total price? Calculate step by step ###{rental_prices}{membership}###"))
+
+#print(ask(f"Customer is a member. Rents 2 e-bikes. No extras. Rents 4 days. What is the total price? Calculate step by step ###{rental_prices}{membership}###", "you are a calculator"))
+
+#print(((2 * 35 * 4) * 0.85) * 0.9)
+
+
+# I ran the models a number whith a lot of changes and got every imaginable price. A common mistake was to add extras, another one was to start with x 2 for two bikes the do that multiplication again
+# later on. A really funny one was "The member does not pay a deposit for the e-bikes, but they pay it back when returning the bikes without damage."
+# Turning the temprature down seems to makes the models miss the membership status.
+# Python calculation returns 214.20 :-
+
+
+# 7.
+
+
+

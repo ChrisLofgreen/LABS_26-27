@@ -97,13 +97,101 @@ with open(DATA/"brightline/membership.txt") as file:
 #print(((2 * 35 * 4) * 0.85) * 0.9)
 
 
-# I ran the models a number whith a lot of changes and got every imaginable price. A common mistake was to add extras, another one was to start with x 2 for two bikes the do that multiplication again
+# I ran the models a number of times with a lot of changes in between, and I got every imaginable price. A common mistake was to add extras, another one was to start with x 2 for two bikes the do that multiplication again
 # later on. A really funny one was "The member does not pay a deposit for the e-bikes, but they pay it back when returning the bikes without damage."
-# Turning the temprature down seems to makes the models miss the membership status.
+# Turning the temprature down seems to makes the models miss the membership status but be slightly wiser with their calculations.
 # Python calculation returns 214.20 :-
 
 
 # 7.
 
+#print(ask(f"Explain of how e-bike batteries work.", "Don't use technical words", 0))
+#print(ask(f"Explain of how e-bike batteries work and compare the battery to something from everyday life.", "Use words a 12-year-old understands", 0))
+
+# I ended up turning temprature down, but that worked quite well! It really likes comparing state of charge with juice :)
 
 
+# 8.
+
+#print(ask(f"Write a product text for a cargo bike. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children"))
+
+# Introducing the Urban Explorer, a reliable and versatile cargo bike designed for families on-the-go. 
+# With its sturdy frame and spacious cargo area, this bike can comfortably carry two children, their gear, and even a few groceries, 
+# making it the perfect solution for daily commutes and errands. 
+# For just 45 euros per day, you can enjoy the freedom and convenience of cycling with your little ones, while also doing your part for the environment.
+
+# - This is the first try, I think it is pretty good acctually. But I will try to make it less sales-pitchy and more informative as these are quite long sentances.
+# Adding: "Keep focus on beeing informative."
+
+
+#print(ask(f"Write a product text for a cargo bike. Keep focus on beeing informative. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children"))
+
+# Introducing the Cargo Bike, a practical and eco-friendly mode of transportation perfect for families. 
+# This versatile bike features a spacious cargo area that can accommodate two children, making it an ideal solution for running errands or commuting with kids. 
+# Available for rent at just 45 euros per day, the Cargo Bike offers a convenient and affordable way to get around the city with your little ones.
+
+# - This is not bad either, more to the point and less sales-pitchy. I will try to make it even shorter.
+# - Changing "Keep focus on beeing informative" to "Keep focus on beeing informative and short"
+
+#print(ask(f"Write a product text for a cargo bike. Keep focus on beeing informative and short. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children"))
+
+# Introducing the Urban Rider, a reliable and versatile cargo bike designed for daily commutes and family adventures. 
+# With its spacious cargo area, the Urban Rider can comfortably fit two children, their strollers, and other essentials, making it the perfect solution for families on-the-go. 
+# For just 45 euros per day, you can enjoy the freedom of cycling with your loved ones, while also reducing your carbon footprint.
+
+# - This is not bad, but it did not make it shorter...
+# - Changing "Keep focus on beeing informative and short" to "Keep focus on beeing informative. The text should be short"
+
+#print(ask(f"Write a product text for a cargo bike. Keep focus on beeing informative. The text should be short. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children"))
+
+# Introducing our cargo bike, designed for daily commutes and family adventures. 
+# This practical and eco-friendly bike features a spacious cargo area that can fit two children, their stroller, or groceries, making it an ideal solution for busy families. 
+# For just 45 euros per day, you can enjoy a comfortable and environmentally friendly way to transport your loved ones, with no need for a car.
+
+# - Is is slightly shorter but we are back to the sales-pitchyness.
+# - Changing back to just "Keep focus on beeing informative." and reducing temprature to 0.5
+
+#print(ask(f"Write a product text for a cargo bike. Keep focus on beeing informative. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children", temperature=0.5))
+
+# Introducing the EcoCycle cargo bike, designed for efficient and eco-friendly transportation of goods and passengers. 
+# This versatile bike features a spacious cargo area that can comfortably fit two children, making it an ideal choice for families and parents who want to reduce their carbon footprint. 
+# With a daily rental fee of just 45 euros, the EcoCycle cargo bike is an affordable and practical solution for daily commutes, errands, and leisure rides.
+
+# - That did not help.
+# - Changing "Keep focus on beeing informative." to "Keep it short and full focus on beeing informative." changing temprature to 1
+
+#print(ask(f"Write a product text for a cargo bike. Keep it short and full focus on beeing informative. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children", temperature=1))
+
+# Introducing the Urban Rider Cargo Bike, designed for families and commuters alike. 
+# This practical and eco-friendly bike features a spacious cargo area that can fit two children, making it the perfect solution for daily errands and school runs. 
+# With a daily rental fee of just 45 euros, you can enjoy the benefits of cycling without breaking the bank.
+
+# - Its kind of short now, but i think it was a misstake to raise the temprature.
+# - Changing temprature to standard (0.7)
+
+# print(ask(f"Write a product text for a cargo bike. Keep it short and full focus on beeing informative. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children"))
+
+# Introducing the Urban Rider, a versatile and practical cargo bike designed for daily commutes and family adventures. 
+# Equipped with a spacious cargo area, this bike can fit two children, their stroller, and all the essentials, making it the perfect mode of transportation for families on-the-go. 
+# With a daily rental fee of just 45 euros, the Urban Rider offers an affordable and convenient solution for parents looking to reduce their carbon footprint 
+# and spend more quality time with their little ones.
+
+# - It is longer again...
+# - Changing temprature to 1.5 just to see what happens
+
+#print(ask(f"Write a product text for a cargo bike. Keep it short and full focus on beeing informative. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children", temperature=1.5))
+
+# Introducing the cargo bike, designed to provide a comfortable and efficient way to transport your family's essentials. 
+# With its sturdy frame and spacious cargo area, the cargo bike can carry up to two children, making it an ideal solution for parents on-the-go. 
+# Available for daily rental at just 45 euros, our cargo bike is a cost-effective and convenient option for daily errands, groceries, and other daily tasks.
+
+# - This is a keeper I think! But lets try one more for kicks.
+# - Changing "Keep it short and full focus on beeing informative" to "Keep it short and informative"
+
+# print(ask(f"Write a product text for a cargo bike. Keep it short and informative. Rules: exactly three sentances, must mention the price of 45 euros per day, must mention that it fits two children", temperature=1.5))
+
+# Introducing the FunCycle - the perfect cargo bike for families! 
+# This sturdy and reliable bike is designed to carry two children comfortably, with ample space for their bikes, strollers, or shopping. 
+# Available for just 45 euros per day, the FunCycle is an affordable and convenient way to transport your little ones and their gear.
+
+# - Yes, it's shorter and informative! But... "ample space for their bikes"... That is the temprature speaking. If we remove that I think it is pretty good!

@@ -101,14 +101,14 @@ def ask(prompt:str, temperature=0.7):
 
 # 9.
 
-# A chatbot is trained on a huge amounts of text data, this data is the basis for the answer you get along with how it is trained to interact with you (along with testing and feedback). 
+# A chatbot is trained on a huge amounts of text data, this data is the basis for the answer you get along with how it is trained to interact with you (along with human testing and feedback). 
 # But the model doesnt look for your answer like you would when searching wikipedia for a subject, instead it chunks the information in to pieces which are called tokens. 
 # In the answer you get these tokens are placed one by one, depending on the probability for a token to be the next one. For this reason the context you provide in the question
 # is hugeley important for the quality of the answer. 
 # Then there is a "temprature" setting that regulates how wide the interpretations can be, so a low setting would create a very strict answer based on high probability tokens 
 # wheras a higher temperature setting would allow for more use of lower probability tokes and therefore more varied answers.
-# It is important to note that these probabilities are only tangentially related to probalility of the answer being true as they are only the probabilities 
-# of that particular token being the next one. Therefore a higher temperature could in fact generate a more correct answer.
+# It is important to note that these probabilities are only tangentially related to probalility of the answer being true as they are only the probability
+# of that particular token being the next one. Therefore a higher temperature could generate a more correct answer.
 
 
 # 10.
@@ -138,14 +138,14 @@ def ask_small(prompt:str, temperature=0.7):
 # Time: 4.03 
 # Lots of good suggestions, well structured in traditional and modern.
 # Some suggestions have a abstract meanings and cultural references attached, thoose are very nice:
-# Example: Linnea - "a lovely and understated name that's inspired by the twinflower". (This is not quite the correct causality, but I think it works)
+# Example: Linnea - "a lovely and understated name that's inspired by the twinflower". (Not sure this is the correct causality, but close enough in my opinion)
 
 
 # 3.2:1b:
 # Time: 3.6 
 # Lots of good suggestions here too.
 # Less trustable with the more abstract meanings and cultural references:
-# Example: Linnea - "inspired by the Swedish word for "twig" or "branch"
+# Example: Linnea - "inspired by the Swedish word for "twig" or "branch" (as a native Swedish speaker I find this very hard to believe).
 
 
 # 2. Baiting the answer (The only customer of JA37 Viggen was the Swedish Airforce)

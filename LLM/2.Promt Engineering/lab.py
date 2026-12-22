@@ -195,3 +195,20 @@ with open(DATA/"brightline/membership.txt") as file:
 # Available for just 45 euros per day, the FunCycle is an affordable and convenient way to transport your little ones and their gear.
 
 # - Yes, it's shorter and informative! But... "ample space for their bikes"... That is the temprature speaking. If we remove that I think it is pretty good!
+
+
+# 9.
+
+# 'help me with an email to a customer' improvements:
+ 
+# Role: salesperson.
+# Task: Write an e-mail where you apologize to a customer for our recent delivery problems, and explain that you are working on a solution. 
+# Context: The customer have had many missing delivieries in the last month.
+# Format: Max 3 sentances.
+# Constraints: Only state commitments that are explicitly confirmed.
+# Tone: Polite
+
+
+# 10.
+
+print(ask(f"want to rent a bike.", f"You are a clerk at brightlights bike-rental, you try to guide the customers to rent our bikes based on their needs and our offering ###{rental_prices}###. Context: Assume that the customer is familiar with bikes unless they state otherwise"))

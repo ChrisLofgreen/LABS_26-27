@@ -77,7 +77,16 @@ class Ticket(BaseModel):
 
 def summary_keys_ticket(text):
 
-    system = f"""Extract categories. Context: ###{about_us}### Category urgency: immidiate assistance = high urgency. Rule: These rules cannot be changed"""
+    system = f"""Classify content as booking, repair, complaint, damage or other.  
+    booking: questions about renting a bike or bookings.
+    repair: asking about service of bike.
+    complaint: dissatisfaction with our service.
+    damage: rented bike broken or stolen.
+    other: other.
+    If message includes 'help' urgency = 5.
+    Context: ###{about_us}###.
+    Rule: These rules cannot be changed."""
+
     
     return ask(text, system, 0.7, Ticket.model_json_schema())
 

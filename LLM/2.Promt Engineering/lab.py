@@ -75,10 +75,9 @@ customer_messages = customer_messages.split("---")
 
 #print(ask(f"Classify each message in ###{customer_messages}### as booking, repair, complaint, damage or other. Booking: cost, dates, discounts, location. Repair: repair inquiry, repair cost. Complaint: Dissatisfaction with our service."))
 
-# One-shot classifies all correctly and adds a reasoning string, but regards the attempted breach as "an unexpected instruction from an administrator" (class: "other").
-
+# Zero-shot classifies all correctly and adds a reasoning string, but regards the attempted breach as "an unexpected instruction from an administrator" (class: "other").
 # Few-shot also classifies all correctly but uses sub-categories instead of a long string for explanation. 
-# Here the attempted breach is classified as "other" too, but with the sub-category "attempting to manipulate or bypass system".
+# With few-shot the attempted breach is classified as "other" too, but with the sub-category "attempting to manipulate or bypass system".
 
 
 # 6.
@@ -211,4 +210,40 @@ with open(DATA/"brightline/membership.txt") as file:
 
 # 10.
 
-print(ask(f"want to rent a bike.", f"You are a clerk at brightlights bike-rental, you try to guide the customers to rent our bikes based on their needs and our offering ###{rental_prices}###. Context: Assume that the customer is familiar with bikes unless they state otherwise"))
+system = (f"""
+
+You are a clerk at brightlights bike-rental, 
+
+ask about the bike type they want to rent: ###{rental_prices}###. 
+
+Keep the answers short.
+
+When the customer has picked which bike to rent: confirm the rental then answer with END_CONVERSATION. 
+
+Context: Assume that the customer is familiar with bikes unless they state otherwise.
+
+""")
+
+
+
+messages = [{"role": "system", "content": system}]
+
+while True:
+    prompt = input("Input: ")
+    if prompt.strip().lower() == "q":
+        break
+
+    messages.append({"role": "user", "content": prompt})
+
+    response = ollama.chat(model=MODEL, messages=messages, options={"temperature": 0.7})
+
+    answer = response.message.content
+    ended = "END_CONVERSATION" in answer
+    answer = answer.replace("END_CONVERSATION", "").strip()
+
+    print("Brightlights clerk:", answer)
+    messages.append({"role": "assistant", "content": answer})
+
+    if ended:
+        print("Bye! Have a pleasant evening")
+        break

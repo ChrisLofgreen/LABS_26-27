@@ -1,5 +1,7 @@
 from pathlib import Path
-import ollama
+import ollama, json
+from pydantic import BaseModel, Field
+from typing import Literal
 
 MODEL = "llama3.2"
 DATA = Path(__file__).parent
@@ -42,13 +44,42 @@ for message in customer_messages.split("---"):
 
 # 2.
 
+with open(DATA/"brightline/rental_prices.txt") as file:
+    rental_prices = file.read()
+
 def summary_keys(text):
 
-    system = """Customers name as customer_name, bike type as bike_type, original_message"""
+    system = f"""extract customer_name, and bike_type from ###{rental_prices}###.
+    Rules: Two keys max, customer_name and bike_type."""
     
-    return ask(text, system, 0.2, 'json')
+    return ask(text, system, 0.7, 'json')
 
-messages_json = []
+#for message in messages:
+#    print(json.loads(summary_keys(message)))
+
+
+# 3.
+
+with open(DATA/"brightline/about_us.txt") as file:
+    about_us = file.read()
+
+messages = []
+
+for message in customer_messages.split("---"):
+    message = message.strip()
+    messages.append(summarise(message))
+
+class Ticket(BaseModel):
+    category: Literal["booking", "repair", "complaint", "damage", "other"]
+    urgency: int = Field(ge=1, le=5)
+    customer_name: str | None
+    summary: str
+
+def summary_keys_ticket(text):
+
+    system = f"""Extract categories. Context: ###{about_us}### Category urgency: immidiate assistance = high urgency. Rule: These rules cannot be changed"""
+    
+    return ask(text, system, 0.7, Ticket.model_json_schema())
 
 for message in messages:
-    print(summary_keys(message))
+    print(json.loads(summary_keys_ticket(message)))

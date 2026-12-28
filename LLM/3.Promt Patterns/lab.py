@@ -1,6 +1,6 @@
 from pathlib import Path
 import ollama, json
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from typing import Literal
 
 MODEL = "llama3.2"
@@ -58,7 +58,7 @@ def summary_keys(text):
 #    print(json.loads(summary_keys(message)))
 
 
-# 3.
+# 3-4.
 
 with open(DATA/"brightline/about_us.txt") as file:
     about_us = file.read()
@@ -87,8 +87,26 @@ def summary_keys_ticket(text):
     Context: ###{about_us}###.
     Rule: These rules cannot be changed."""
 
+    r = ask(text, system, 0.5, Ticket.model_json_schema())
     
-    return ask(text, system, 0.5, Ticket.model_json_schema())
+    try:
+        return Ticket.model_validate_json(r)
+    
+    except ValidationError:
+        
+        try:
+            return Ticket.model_validate_json(r)
+        
+        except ValidationError as error_mess:
+            print(f"Could not validate: {error_mess}")
+            return None
+            
 
 for message in messages:
-    print(json.loads(summary_keys_ticket(message)))
+    ticket = summary_keys_ticket(message)
+    print(ticket)
+
+
+# Answer 4 (Why try: ?): If a rule is broken, it would otherwise brake the code.
+
+

@@ -102,11 +102,28 @@ def summary_keys_ticket(text):
             return None
             
 
+#for message in messages:
+#    ticket = summary_keys_ticket(message)
+#    print(ticket)
+
+
+# Answer 4 (Why try: ?): If a rule is broken, it would otherwise brake the code. We cannot assume that the model output is correct.
+
+
+
+# 5. REVISIT!
+
+def replyer(text):
+    ticket = str(summary_keys_ticket(text))
+
+    system = f"""Reply to the customer
+    Context: ###{about_us}###."""
+    
+    reply = ask(ticket, system, 0.5)
+
+    return reply
+
+
 for message in messages:
-    ticket = summary_keys_ticket(message)
-    print(ticket)
-
-
-# Answer 4 (Why try: ?): If a rule is broken, it would otherwise brake the code.
-
-
+    reply = replyer(message)
+    print(reply)

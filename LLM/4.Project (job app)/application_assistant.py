@@ -63,62 +63,77 @@ def extract_job(text):
 
 
 
-model_max = 0
-model_score = 0
-
 extracted_ads = []
 
 for ad in ads_list:
     extracted_ad = extract_job(ad)
     extracted_ads.append(extracted_ad)
 
-labels_by_filename = labels.set_index("file").to_dict(orient="index")
+def acc_calculator():
 
-predictions_by_filename = {}
+    model_max = 0
+    model_score = 0
 
-for filename, ex_ad in zip(ads_path_list, extracted_ads):
-    predictions_by_filename[filename] = ex_ad.model_dump()
+    labels_by_filename = labels.set_index("file").to_dict(orient="index")
 
+    predictions_by_filename = {}
 
-for filename, prediction in predictions_by_filename.items():
-    label = labels_by_filename.get(filename)
-
-    if label is None or prediction is None:
-        print(f"{filename}: missing label or prediction")
-        continue
-
-    correct_level = label["level"] == prediction["level"]
-    correct_remote = label["remote"] == prediction["remote"]
+    for filename, ex_ad in zip(ads_path_list, extracted_ads):
+        predictions_by_filename[filename] = ex_ad.model_dump()
 
 
-    must_have_label = label["must_have"].lower().split(";")
-    must_have_label_length = len(must_have_label)
+    for filename, prediction in predictions_by_filename.items():
+        label = labels_by_filename.get(filename)
 
-    must_have_score = 0
-    
-    for pred in prediction["must_have"]:
-        if pred.lower() in must_have_label:
-            must_have_score = must_have_score + 1
+        if label is None or prediction is None:
+            print(f"{filename}: missing label or prediction")
+            continue
 
-    ex_max = must_have_label_length + 2
-    ex_score = 0
-    
-    if correct_level: ex_score = ex_score + 1
-    if correct_remote: ex_score = ex_score + 1
+        correct_level = label["level"] == prediction["level"]
+        correct_remote = label["remote"] == prediction["remote"]
 
-    ex_acc = round(((ex_score + must_have_score)/ ex_max), 2)
 
-    model_max = model_max + ex_max
-    model_score = model_score + ex_score + must_have_score
+        must_have_label = label["must_have"].lower().split(";")
+        must_have_label_length = len(must_have_label)
 
-    print(
-        f"""{filename}:\n
-        Level: L= {label["level"]}, P= {prediction["level"]}, Correct: {correct_level}
-        Remote: L= {label["remote"]}, P= {prediction["remote"]}, Correct: {correct_remote}\n
-        Number of must haves hit: {must_have_score} out of {must_have_label_length} 
-        Sub total acc: {ex_acc}\n"""
-    )
+        must_have_score = 0
+        
+        for pred in prediction["must_have"]:
+            if pred.lower() in must_have_label:
+                must_have_score = must_have_score + 1
 
-model_acc = (round((model_score/model_max), 3))
+        ex_max = must_have_label_length + 2
+        ex_score = 0
+        
+        if correct_level: ex_score = ex_score + 1
+        if correct_remote: ex_score = ex_score + 1
 
-print(f"\n-------------------------\nModel accuracy: {model_acc}\n")
+        ex_acc = round(((ex_score + must_have_score)/ ex_max), 2)
+
+        model_max = model_max + ex_max
+        model_score = model_score + ex_score + must_have_score
+
+        print(
+            f"""{filename}:\n
+            Level: L= {label["level"]}, P= {prediction["level"]}, Correct: {correct_level}
+            Remote: L= {label["remote"]}, P= {prediction["remote"]}, Correct: {correct_remote}\n
+            Number of must haves hit: {must_have_score} out of {must_have_label_length} 
+            Sub total acc: {ex_acc}\n"""
+        )
+
+    model_acc = (round((model_score/model_max), 3))
+
+    print(f"\n-------------------------\nModel accuracy: {model_acc}\n")
+
+
+
+acc_calculator()
+
+# First attempt: 0.778 (77.8% of the possible predictions where true)
+
+
+extracted_ads = []
+
+for ad in ads_list:
+    extracted_ad = extract_job(ad)
+    extracted_ads.append(extracted_ad)

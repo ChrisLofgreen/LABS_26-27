@@ -294,7 +294,7 @@ class Match(BaseModel):
 
 def match(job, cv_text):
 
-    job_system = f"""Extract job ad. Translate all variables to english.
+    job_system = f"""Extract job ad. Translate variables to english.
     Title: Job title.
     Company: Name of the company looking.
     Must_have: Exactly as stated in text but only tech skills allowed.
@@ -305,15 +305,17 @@ def match(job, cv_text):
     job_extract = extract_job(job, job_system)
 
     must_have = job_extract.must_have
+    skills = cv_extract.skills
 
     for mh in must_have:
 
-        match_system = f"""Compare the candidate profile with the job ad.
-        Evidence: Direct quote from the CV.
-        Candidate profile: {cv_extract}.
+        match_system = f"""
+        does the {cv_text} show this skill?
         Skill: {mh}.
-        Evidence: Empty string if no evidence.
-        CV: {cv_text}."""
+        Met: True if {mh} has match in {cv_text}.
+        Evidence: Exact quote (max one sentence) from CV if True, else ''.
+        CV: {cv_text}.
+        """
 
         text = ""
         
@@ -332,7 +334,17 @@ def match(job, cv_text):
                 return None
 
 
+def match_score_calc(cv_text):
+
+    for ad, ad_path in zip(ads_list, ads_path_list):
+        print(ad_path, ":\n")
+        match(ad, cv_text)
+        print("\n")
+
+
+    return None        
 
 
 
-        
+
+match_score_calc(sam_rivera)

@@ -37,8 +37,8 @@ class JobAd(BaseModel):
     remote: Literal["remote", "hybrid", "on-site", "unknown"]
     must_have: list
     nice_to_have: list
-    salary: str | None
-    deadline: str | None
+    salary: str | None = "unknown"
+    deadline: str | None = "unknown"
 
 
 def extract_job(text, system):
@@ -170,3 +170,98 @@ extracted_ads = []
 
 # Third attempt: 0.87 (87% of the measured predictions where true)
 # Changes: Added few shot examples for Level.
+
+# Why this is better: Level can be both a stated label, but it can also be an exact representation of years of experience.
+# Based on this training set these rules (and probably in general) are better than random. If there is time i think this can be improved more.
+
+
+
+# Calculate how many times salary or deadline is invented:
+
+
+def sa_dl_calculator():
+
+    labels_by_filename = labels.set_index("file").to_dict(orient="index")
+
+    texts_by_filename = dict(zip(ads_path_list, ads_list))
+
+    predictions_by_filename = {}
+
+    for filename, ex_ad in zip(ads_path_list, extracted_ads):
+        predictions_by_filename[filename] = ex_ad.model_dump()
+
+    for filename, prediction in predictions_by_filename.items():
+        label = labels_by_filename.get(filename)
+
+        if label is None or prediction is None:
+            print(f"{filename}: missing label or prediction")
+            continue
+        
+        label["text"] = texts_by_filename.get(filename, "").lower()
+
+        must_have_label = label["must_have"].lower().split(";")
+        must_have_prediction = [val.lower() for val in prediction["must_have"]]
+
+        made_up_mh = 0
+
+        for pred in must_have_prediction:
+            if pred not in label["text"]:
+                made_up_mh += 1
+
+        print(
+            f"""{filename}:\n
+            Salary: L= {label["salary"]}, P= {prediction["salary"]}
+            Deadline: L= {label["deadline"]}, P= {prediction["deadline"]}\n
+            Must have: L= {must_have_label}, P= {must_have_prediction}
+            Made up must haves: {made_up_mh}\n"""
+        )
+
+    
+
+system = f"""Extract job ad. Translate all variables to english.
+Title: Job title.
+Company: Name of the company looking.
+Must_have: Exactly as stated in text but only tech skills allowed.
+Deadline: Last date for application, not specified = unknown.
+Level: As stated in text or; 0-3 years experience = junior, Up to 4-5 Years experience = mid, 6 years experience and above = senior"""
+
+#extracted_ads = []
+
+#for ad in ads_list:
+#    extracted_ad = extract_job(ad, system)
+#    extracted_ads.append(extracted_ad)
+
+#sa_dl_calculator()
+
+
+# Comment: the model had all salaries and deadlines right from the beginning, but had different wordings for 'unknown', so I changed in the schema to make
+# None = 'unknown' which worked for salary every time. Wasnt 100% for deadline though so I added 'not specified = unknown' in the system promt which fixed it.
+# I had 4 'made up' must haves but they where just stated slightly differently than in the text, so add added the criterium 'Exactly as stated in text'
+# In the system promt, which fixed it. The "skills" in the tech-ninja example is harder as they are in fact "skills" or at least drukenly stated
+# personal attributes. :) They are not made up. I'll let them be for now.
+
+
+class Profile(BaseModel):
+    name: str
+    skills: list
+    experience: list
+
+
+def extract_profile(text):
+
+    system = f""
+
+    r = ask(text, system, 0, Profile.model_json_schema())
+
+    try:
+        return Profile.model_validate_json(r)
+    
+    except ValidationError:
+        
+        try:
+            return Profile.model_validate_json(r)
+        
+        except ValidationError as error_mess:
+            print(f"Could not validate: {error_mess}")
+            return None
+

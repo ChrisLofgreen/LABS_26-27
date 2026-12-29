@@ -41,11 +41,7 @@ class JobAd(BaseModel):
     deadline: str | None
 
 
-def extract_job(text):
-    system = f"""Extract job ad. Translate all variables to english.
-    Title: Job title
-    Company: Name of the company looking
-    Deadline: Last date for application"""
+def extract_job(text, system):
 
     r = ask(text, system, 0, JobAd.model_json_schema())
 
@@ -63,12 +59,6 @@ def extract_job(text):
 
 
 
-extracted_ads = []
-
-for ad in ads_list:
-    extracted_ad = extract_job(ad)
-    extracted_ads.append(extracted_ad)
-
 def acc_calculator():
 
     model_max = 0
@@ -80,7 +70,6 @@ def acc_calculator():
 
     for filename, ex_ad in zip(ads_path_list, extracted_ads):
         predictions_by_filename[filename] = ex_ad.model_dump()
-
 
     for filename, prediction in predictions_by_filename.items():
         label = labels_by_filename.get(filename)
@@ -127,13 +116,57 @@ def acc_calculator():
 
 
 
-acc_calculator()
+system = f"""Extract job ad. Translate all variables to english.
+Title: Job title
+Company: Name of the company looking
+Deadline: Last date for application"""
 
-# First attempt: 0.778 (77.8% of the possible predictions where true)
+extracted_ads = []
+
+#for ad in ads_list:
+#    extracted_ad = extract_job(ad, system)
+#    extracted_ads.append(extracted_ad)
+
+#acc_calculator()
+
+
+# First attempt: 0.778 (77.8% of the measured predictions where true)
+
+
+system = f"""Extract job ad. Translate all variables to english.
+Title: Job title.
+Company: Name of the company looking.
+Deadline: Last date for application."""
 
 
 extracted_ads = []
 
-for ad in ads_list:
-    extracted_ad = extract_job(ad)
-    extracted_ads.append(extracted_ad)
+#for ad in ads_list:
+#    extracted_ad = extract_job(ad, system)
+#    extracted_ads.append(extracted_ad)
+
+#acc_calculator()
+
+
+# Second attempt: 0.796 (79.6% of the measured predictions where true)
+# Changes: Added dots to system promt.
+
+
+system = f"""Extract job ad. Translate all variables to english.
+Title: Job title.
+Company: Name of the company looking.
+Deadline: Last date for application.
+Level: As stated in text or; 0-3 years experience = junior, Up to 4-5 Years experience = mid, 6 years experience and above = senior"""
+
+
+extracted_ads = []
+
+#for ad in ads_list:
+#    extracted_ad = extract_job(ad, system)
+#    extracted_ads.append(extracted_ad)
+
+#acc_calculator()
+
+
+# Third attempt: 0.87 (87% of the measured predictions where true)
+# Changes: Added few shot examples for Level.

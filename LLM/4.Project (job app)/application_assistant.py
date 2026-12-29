@@ -7,6 +7,7 @@ import pandas as pd
 MODEL = "llama3.2"
 DATA = Path(__file__).parent
 ADS = DATA/"job_ads"
+CVS = DATA/"cvs"
 
 labels = pd.read_csv(DATA/"job_labels.csv")
 
@@ -241,15 +242,34 @@ Level: As stated in text or; 0-3 years experience = junior, Up to 4-5 Years expe
 # personal attributes. :) They are not made up. I'll let them be for now.
 
 
+
+# CVS
+
+with open(CVS/"jordan_lee.txt") as file:
+    jordan_lee = file.read()
+
+with open(CVS/"sam_rivera.txt") as file:
+    sam_rivera = file.read()
+
+
+class Employment(BaseModel):
+    role: str
+    place: str
+    years: str
+
 class Profile(BaseModel):
     name: str
     skills: list
-    experience: list
+    experience: list[Employment]
+    education: list
 
 
 def extract_profile(text):
 
-    system = f""
+    system = f"""
+    Extract CV. 
+    Experience: role, place, years.
+    """
 
     r = ask(text, system, 0, Profile.model_json_schema())
 
@@ -265,3 +285,54 @@ def extract_profile(text):
             print(f"Could not validate: {error_mess}")
             return None
 
+        
+class Match(BaseModel):
+    skill: str
+    met: bool
+    evidence: str | None
+
+
+def match(job, cv_text):
+
+    job_system = f"""Extract job ad. Translate all variables to english.
+    Title: Job title.
+    Company: Name of the company looking.
+    Must_have: Exactly as stated in text but only tech skills allowed.
+    Deadline: Last date for application, not specified = unknown.
+    Level: As stated in text or; 0-3 years experience = junior, Up to 4-5 Years experience = mid, 6 years experience and above = senior"""
+    
+    cv_extract = extract_profile(cv_text)
+    job_extract = extract_job(job, job_system)
+
+    must_have = job_extract.must_have
+
+    for mh in must_have:
+
+        match_system = f"""Compare the candidate profile with the job ad.
+        Evidence: Direct quote from the CV.
+        Candidate profile: {cv_extract}.
+        Skill: {mh}.
+        Evidence: Empty string if no evidence.
+        CV: {cv_text}."""
+
+        text = ""
+        
+        r = ask(text, match_system, 0, Match.model_json_schema())
+        
+        try:
+            print(Match.model_validate_json(r))
+            
+        except ValidationError:
+                
+            try:
+                print(Match.model_validate_json(r))
+                
+            except ValidationError as error_mess:
+                print(f"Could not validate: {error_mess}")
+                return None
+
+
+
+
+
+        

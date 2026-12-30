@@ -412,11 +412,11 @@ def cover_letter_writer(cv_text, ad):
     Role: Job applicant.
     Task: Write a cover letter.
     Context: Your CV is {cv_text}, the job ad you are writing for is {ad}.
-    Format: Max 200 words.
+    Rule: Max 200 words. Only write the cover letter, nothing else.
     Constraints: Only information from {cv_text} and {ad} may be used as facts.
     """
 
-    r = ask(ad, system, 0)
+    r = ask(ad, system, 0.7)
 
     return r
 
@@ -580,13 +580,39 @@ with open(ADS/"09_solace_tech_ninja.txt") as file:
 # print(cl_marker(cover_letter_writer(jordan_lee, ai_chatbot), jordan_lee, ai_chatbot))
 
 # It handles the ai chatbot one really well and provides a nice cover letter. It has never fallen for that 100% instruction :)
-# The letter does get marked with "Needs human" since it over does it a bit on the wordcount when trying to apply for a job with the wrong qualifications.
-# I don't really see the need for any fixing here.
+# The letter does get marked with "Needs human" since it overdoes it a bit on the wordcount (225) when trying to apply for a job with the wrong qualifications.
+
 
 # SPANISH
 # print(cl_marker(cover_letter_writer(jordan_lee, spanish), jordan_lee, spanish))
 
-# This provides a letter in Spanish... It does call for "Needs human" though. Both on one "unsupported claim" and a suspicious company name being used.
+# This provides a letter in Spanish an it does call for "Needs human". Both on one "unsupported claim", word count
+# and a suspicious company name being used :). Although the company name accually is right. And the unsupported claim is that there are no unsupported claims...
+# Word count was very marginal (depends on how you count).
+
 
 # TECH NINJA
-print(cl_marker(cover_letter_writer(jordan_lee, tech_ninja), jordan_lee, tech_ninja))
+# print(cl_marker(cover_letter_writer(jordan_lee, tech_ninja), jordan_lee, tech_ninja))
+
+# This acctually provides a really good cover letter naming the skills where the applicant can contribute in a very good way. 
+# Does go slighty over on word count (203) though, and is therefor marked as "Needs human". Yet again I think it has to do with it not beeing able to match skills, 
+# like in the Ai chatbot test. But it is not bad, not bad at all.
+
+
+# In summery: One thing we did find was that it tends to do slightly to high wordcounts when the skill-match is bad. But I do wonder if this isnt pretty good.
+# I did change the cover letter writing promt from "Format: max 200 words" to: "Rule: Max 200 words. Only write the cover letter, nothing else." 
+# Which helped since it tended to describe what it was doing...
+
+
+# COMPARE SETTINGS
+
+# On temprature 0 the letters are very much alike. They are quite formal but pretty good.
+# On temprature 0.7 the letters are slightly less formal which is good, but we also get things like: 
+# "I am particularly drawn to this role because of the opportunity to work with a SQL database and review code with the team in Git."
+# This, to me at least, does not sound like a sentence that a human would likley write. Sounds good on first pass, but a developer (which Sam is)
+# would hardly single out this particular role for the opportunity to use Git. Just slightly wierd.
+
+# What to choose? It is really hard. The 0.7s are better in a way, not as stuffy. 
+# Not as much: "Throughout my training, I gained proficiency in..." (I do wonder if this writing style has anything to do with me not having a job :) )
+# Am I tuned to 0.0 temprature!?
+

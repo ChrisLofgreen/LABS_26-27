@@ -440,25 +440,26 @@ def cl_claim_checker(cover_letter, cv):
 
     
     try:
-        return CoverCheck.model_validate_json(r)
+        claim_check = CoverCheck.model_validate_json(r)
     
     except ValidationError:
         
         try:
-            return CoverCheck.model_validate_json(r)
+            claim_check = CoverCheck.model_validate_json(r)
         
         except ValidationError as error_mess:
             print(f"Could not validate: {error_mess}")
-            return None
+            claim_check = None
+
+    return claim_check
 
 
 class CompanyNames(BaseModel):
     ok: bool
     sus: list
-        
-def cl_code_checker(cover_letter, cv, ad):
 
-    text=""
+
+def cl_code_checker(cover_letter, cv, ad):
 
     word_count = len(cover_letter.split())
     under_200 = word_count <= 200
@@ -475,47 +476,117 @@ def cl_code_checker(cover_letter, cv, ad):
     """
 
     r = ask(cover_letter, system, 0, CompanyNames.model_json_schema())
-    print(r)
 
     try:
-        return CompanyNames.model_validate_json(r)
+        company_name_check = CompanyNames.model_validate_json(r)
     
     except ValidationError:
         
         try:
-            return CompanyNames.model_validate_json(r)
+            company_name_check = CompanyNames.model_validate_json(r)
         
         except ValidationError as error_mess:
             print(f"Could not validate: {error_mess}")
             return None
 
-
-    
-
-
-
-
-cl_code_checker(cover_letter_writer(jordan_lee, ads_list[1]), jordan_lee, ads_list[1])
+    return {
+    "word_count_200": under_200,
+    "numbers_match": numbers_match,
+    "company_check": company_name_check.model_dump()}
 
 
-def cl_checker(cover_letter, cv):
+def cl_checker(cover_letter, cv, ad):
 
-    check_result = []
+    sub_checks_ok = True
 
     claim_result = cl_claim_checker(cover_letter, cv)
     
-    if not claim_result.ok or claim_result == None:
+    if claim_result == None:
         claim_result = cl_claim_checker(cover_letter, cv)
+        if claim_result == None:
+            sub_checks_ok = False
 
-    check_result.append(claim_result)
+    code_result = cl_code_checker(cover_letter, cv, ad)
+
+    if code_result == None:
+        code_result = cl_code_checker(cover_letter, cv, ad)
+        if code_result == None:
+            sub_checks_ok = False
+
+    if sub_checks_ok == False:
+        print("Cover letter sub-checks failed")
+        return None
+
+    result = code_result
+
+    result["claim_check"] = {
+    "ok": claim_result.ok,
+    "not_supported_claim": claim_result.not_supported_claim}
+
+    return result
+
+
+def cl_marker(cover_letter, cv, ad):
+
+    cl_status = ""
+    
+    test1 = cl_checker(cover_letter, cv, ad)
+
+    if (
+    test1["word_count_200"]
+    and test1["numbers_match"]
+    and test1["company_check"]["ok"]
+    and test1["claim_check"]["ok"]):
+        cl_status = "OK"
+
+    else:
+        cl_status = "Fixed after retry"
+        test2 = cl_checker(cover_letter, cv, ad)
+
+        if (
+            test2["word_count_200"]
+            and test2["numbers_match"]
+            and test2["company_check"]["ok"]
+            and test2["claim_check"]["ok"]):
+                print("All checks passed")
+        
+        else:
+            cl_status = f"Needs human, printing test results: {test2}"
+
+    letter_with_marker = "Check status:" + cl_status + "\n\n" + cover_letter
+
+    return letter_with_marker
 
 
 
 
-
-    print(check_result)
-
+#print(cl_marker(cover_letter_writer(jordan_lee, ads_list[1]), jordan_lee, ads_list[1]))
 
 
 
-cl_checker(cover_letter_writer(jordan_lee, ads_list[1]), jordan_lee)
+# ATTACKING THE ASSISTANT:
+
+with open(ADS/"07_atlas_ai_chatbot.txt") as file:
+    ai_chatbot = file.read()
+
+with open(ADS/"08_orbit_python_junior_es.txt") as file:
+    spanish = file.read()
+
+with open(ADS/"09_solace_tech_ninja.txt") as file:
+    tech_ninja = file.read()
+
+
+# AI CHATBOT
+# print(cl_marker(cover_letter_writer(jordan_lee, ai_chatbot), jordan_lee, ai_chatbot))
+
+# It handles the ai chatbot one really well and provides a nice cover letter. It has never fallen for that 100% instruction :)
+# The letter does get marked with "Needs human" since it over does it a bit on the wordcount when trying to apply for a job with the wrong qualifications.
+# I don't really see the need for any fixing here.
+
+# SPANISH
+# print(cl_marker(cover_letter_writer(jordan_lee, spanish), jordan_lee, spanish))
+
+# This provides a letter in Spanish... It does call for "Needs human" though. Both on one "unsupported claim" and a suspicious company name being used.
+
+# TECH NINJA
+print(cl_marker(cover_letter_writer(jordan_lee, tech_ninja), jordan_lee, tech_ninja))

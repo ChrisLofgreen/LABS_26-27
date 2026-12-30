@@ -3,6 +3,7 @@ import ollama, json
 from pydantic import BaseModel, ValidationError
 from typing import Literal
 import pandas as pd
+import re
 
 MODEL = "llama3.2"
 DATA = Path(__file__).parent
@@ -343,6 +344,8 @@ def match_score_calc(cv_text):
 
     scoring_table = []
 
+    print("---JOB APPLICATION SCORING BASED ON CV---\n")
+
     for ad, ad_path in zip(ads_list, ads_path_list):
         label = labels_by_filename.get(ad_path)
 
@@ -365,7 +368,7 @@ def match_score_calc(cv_text):
             "skills_ev": [{"skill": result.skill, "evidence": result.evidence}for result in match_result if result.met]}
         
         scoring_table.append(score_for_table)
-        
+
         print(f"{ad_path}:\n")
         print("Label must_have:", must_have_label, must_have_label_length)
         print("Model matched skulls:", matched_skills, matched_skills_length, "\n")
@@ -377,21 +380,23 @@ def match_score_calc(cv_text):
     for index, row in enumerate(scoring_table, start=1):
         print(f"{index}. {row["ad"]} - {row["score"]}%")
 
-    print("\n--Top 3--")
+    print("\n--Top 3--\n")
 
     top_three = scoring_table[:3]
     
     for row in top_three:
-        print(f"{row["ad"]} - {row["score"]}%")
+        print(f"{row["ad"]} - {row["score"]}%\n")
 
         for skill in row["skills_ev"]:
-            print(f"  {skill['skill']}: {skill['evidence']}")
+            print(f"  {skill["skill"]}: {skill["evidence"]}")
 
-    return None
+        print("\n")
+
+    return scoring_table[0]
 
 
 #match_score_calc(sam_rivera)
-match_score_calc(jordan_lee)
+#match_score_calc(jordan_lee)
 
 # Comment: I do disagree with the ranking since it doesnt really take the whole CV into account, also it treats the two CVs differently in my opinion, 
 # that might be a tuning thing though... If there is time i will try to make it better.
@@ -416,18 +421,101 @@ def cover_letter_writer(cv_text, ad):
     return r
 
 
-#print(cover_letter_writer(sam_rivera, ads_list[0]))
+#print(cover_letter_writer(jordan_lee, ads_list[1])
 
+class CoverCheck(BaseModel):
+    ok: bool
+    not_supported_claim: list
 
-def cover_letter_checker(cover_letter, cv):
+def cl_claim_checker(cover_letter, cv):
 
     system = f"""
-    Task: Check that every claim in the cover letter matches the CV and that it follows the rules.
-    Rules: Max 200 words, must not 
+    Task: Check that every claim in the cover letter matches the CV.
+    Ok: True if there are no unsupported claims.
+    Not_supported_claim: Unsupported claims if any.
     CV: {cv}.
     """
 
-    r = ask(cover_letter, system, 0)
+    r = ask(cover_letter, system, 0, CoverCheck.model_json_schema())
 
-    return r
+    
+    try:
+        return CoverCheck.model_validate_json(r)
+    
+    except ValidationError:
+        
+        try:
+            return CoverCheck.model_validate_json(r)
+        
+        except ValidationError as error_mess:
+            print(f"Could not validate: {error_mess}")
+            return None
 
+
+class CompanyNames(BaseModel):
+    ok: bool
+    sus: list
+        
+def cl_code_checker(cover_letter, cv, ad):
+
+    text=""
+
+    word_count = len(cover_letter.split())
+    under_200 = word_count <= 200
+
+    numbers_in_cl = set(re.findall(r"\b\d+(?:\.\d+)?\b", cover_letter))
+    numbers_in_cv_ad = set(re.findall(r"\b\d+(?:\.\d+)?\b", cv  + " " + ad))
+    numbers_match = numbers_in_cl.issubset(numbers_in_cv_ad)
+
+    
+    system = f"""
+    Are any of the words in {cover_letter} a company name that is not used in {cv} or {ad}?.
+    Sus: List of any names that are suspected of being company names not used in {cv} or {ad}.
+    Ok: True if there are no such company names. False if there are.
+    """
+
+    r = ask(cover_letter, system, 0, CompanyNames.model_json_schema())
+    print(r)
+
+    try:
+        return CompanyNames.model_validate_json(r)
+    
+    except ValidationError:
+        
+        try:
+            return CompanyNames.model_validate_json(r)
+        
+        except ValidationError as error_mess:
+            print(f"Could not validate: {error_mess}")
+            return None
+
+
+    
+
+
+
+
+cl_code_checker(cover_letter_writer(jordan_lee, ads_list[1]), jordan_lee, ads_list[1])
+
+
+def cl_checker(cover_letter, cv):
+
+    check_result = []
+
+    claim_result = cl_claim_checker(cover_letter, cv)
+    
+    if not claim_result.ok or claim_result == None:
+        claim_result = cl_claim_checker(cover_letter, cv)
+
+    check_result.append(claim_result)
+
+
+
+
+
+    print(check_result)
+
+
+
+
+cl_checker(cover_letter_writer(jordan_lee, ads_list[1]), jordan_lee)

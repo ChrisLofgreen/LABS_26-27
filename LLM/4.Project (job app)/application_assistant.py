@@ -294,7 +294,7 @@ class Match(BaseModel):
 
 def match(job, cv_text):
 
-    job_system = f"""Extract job ad. Translate variables to english.
+    job_system = f"""Extract job ad. Variables in English.
     Title: Job title.
     Company: Name of the company looking.
     Must_have: Exactly as stated in text but only tech skills allowed.
@@ -307,13 +307,15 @@ def match(job, cv_text):
     must_have = job_extract.must_have
     skills = cv_extract.skills
 
+    results = []
+
     for mh in must_have:
 
         match_system = f"""
-        does the {cv_text} show this skill?
+        Does the {cv_text} show this skill?
         Skill: {mh}.
-        Met: True if {mh} has match in {cv_text}.
-        Evidence: Exact quote (max one sentence) from CV if True, else ''.
+        Met: True if {mh} has match in {cv_text}. If there is no evidence met = false
+        Evidence: Exact quote from CV that includes skill if skill exists (max two sentences), else ''.
         CV: {cv_text}.
         """
 
@@ -322,29 +324,60 @@ def match(job, cv_text):
         r = ask(text, match_system, 0, Match.model_json_schema())
         
         try:
-            print(Match.model_validate_json(r))
+            results.append(Match.model_validate_json(r))
             
         except ValidationError:
                 
             try:
-                print(Match.model_validate_json(r))
+                results.append(Match.model_validate_json(r))
                 
             except ValidationError as error_mess:
                 print(f"Could not validate: {error_mess}")
-                return None
+
+    return results
 
 
-def match_score_calc(cv_text):
+
+def match_score_calc(cv_text) -> list:
+
+    labels_by_filename = labels.set_index("file").to_dict(orient="index")
+
+    scoring_table = []
 
     for ad, ad_path in zip(ads_list, ads_path_list):
-        print(ad_path, ":\n")
-        match(ad, cv_text)
-        print("\n")
+        label = labels_by_filename.get(ad_path)
+
+        if label is None:
+            print(f"No label found for {ad_path}")
+            continue
+        
+        must_have_label = [skill.lower() for skill in str(label["must_have"]).split(";")]
+        must_have_label_length = len(must_have_label)
+
+        match_result = match(ad, cv_text)
+        matched_skills = [result.skill.lower() for result in match_result if result.met]
+        matched_skills_length = len(matched_skills)
+
+        percentage_matched = (matched_skills_length / must_have_label_length) * 100
+
+        score_for_table = {"ad":ad_path, "score":round(percentage_matched, 2)}
+        scoring_table.append(score_for_table)
+        
+        print(f"{ad_path}:\n")
+        print("Label must_have:", must_have_label, must_have_label_length)
+        print("Model matched skulls:", matched_skills, matched_skills_length, "\n")
+        print("Percentage of skilles matched:", round(percentage_matched, 2), "%", "\n")
 
 
-    return None        
+    scoring_table.sort(key=lambda val: val["score"], reverse=True)
+
+    for index, row in enumerate(scoring_table, start=1):
+        print(f"{index}. {row["ad"]} - {row["score"]}%")
+
+    return None
 
 
+#match_score_calc(sam_rivera)
+#match_score_calc(jordan_lee)
 
-
-match_score_calc(sam_rivera)
+# Comment: I do dissagree with the ranking since it doesnt really take the whole CV into account, also it treats the two CVs differently, that might be a tuning thing though...

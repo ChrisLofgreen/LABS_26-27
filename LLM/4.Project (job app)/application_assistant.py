@@ -337,8 +337,7 @@ def match(job, cv_text):
     return results
 
 
-
-def match_score_calc(cv_text) -> list:
+def match_score_calc(cv_text):
 
     labels_by_filename = labels.set_index("file").to_dict(orient="index")
 
@@ -360,7 +359,11 @@ def match_score_calc(cv_text) -> list:
 
         percentage_matched = (matched_skills_length / must_have_label_length) * 100
 
-        score_for_table = {"ad":ad_path, "score":round(percentage_matched, 2)}
+        score_for_table = {
+            "ad":ad_path, 
+            "score":round(percentage_matched, 2),
+            "skills_ev": [{"skill": result.skill, "evidence": result.evidence}for result in match_result if result.met]}
+        
         scoring_table.append(score_for_table)
         
         print(f"{ad_path}:\n")
@@ -374,10 +377,57 @@ def match_score_calc(cv_text) -> list:
     for index, row in enumerate(scoring_table, start=1):
         print(f"{index}. {row["ad"]} - {row["score"]}%")
 
+    print("\n--Top 3--")
+
+    top_three = scoring_table[:3]
+    
+    for row in top_three:
+        print(f"{row["ad"]} - {row["score"]}%")
+
+        for skill in row["skills_ev"]:
+            print(f"  {skill['skill']}: {skill['evidence']}")
+
     return None
 
 
 #match_score_calc(sam_rivera)
-#match_score_calc(jordan_lee)
+match_score_calc(jordan_lee)
 
-# Comment: I do dissagree with the ranking since it doesnt really take the whole CV into account, also it treats the two CVs differently, that might be a tuning thing though...
+# Comment: I do disagree with the ranking since it doesnt really take the whole CV into account, also it treats the two CVs differently in my opinion, 
+# that might be a tuning thing though... If there is time i will try to make it better.
+
+
+
+# Cover letter.
+
+
+def cover_letter_writer(cv_text, ad):
+
+    system = f"""
+    Role: Job applicant.
+    Task: Write a cover letter.
+    Context: Your CV is {cv_text}, the job ad you are writing for is {ad}.
+    Format: Max 200 words.
+    Constraints: Only information from {cv_text} and {ad} may be used as facts.
+    """
+
+    r = ask(ad, system, 0)
+
+    return r
+
+
+#print(cover_letter_writer(sam_rivera, ads_list[0]))
+
+
+def cover_letter_checker(cover_letter, cv):
+
+    system = f"""
+    Task: Check that every claim in the cover letter matches the CV and that it follows the rules.
+    Rules: Max 200 words, must not 
+    CV: {cv}.
+    """
+
+    r = ask(cover_letter, system, 0)
+
+    return r
+

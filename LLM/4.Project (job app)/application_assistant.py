@@ -605,11 +605,20 @@ def cl_marker(cover_letter, cv, ad):
 # Regarding the temprature on extraction it will stay low, as tests with 0.7 makes the letters a bit mushy when it comes to connecting to the skills.
 # There are some advantages in the writing itself, but not enough to warrant it as for now. With more time for testing this could be fruitful though.
 
-# Descision: Keep writing temprature at 0, after a few more tests I saw some tendancies to be a little bit to liberal with the truth on 0.7.
+# Decision: Keep writing temprature at 0, after a few more tests I saw some tendancies of it being a little to liberal with the truth on 0.7.
+# I think all of this could be tuned more optimaly with more tests.
+
+# Below: Some printouts to run the code for matching, writing and checking letters for all ads.
+
+match_score_calc(sam_rivera)
 
 for ad in ads_list:
     print(cl_marker(cover_letter_writer(sam_rivera, ad), sam_rivera, ad))
+    print("------------------------------------------------------------------------------------------------\n")
+
+match_score_calc(jordan_lee)
 
 for ad in ads_list:
     print(cl_marker(cover_letter_writer(jordan_lee, ad), jordan_lee, ad))
+    print("------------------------------------------------------------------------------------------------\n")
     

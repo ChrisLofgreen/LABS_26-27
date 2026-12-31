@@ -161,7 +161,7 @@ Deadline: Last date for application.
 Level: As stated in text or; 0-3 years experience = junior, Up to 4-5 Years experience = mid, 6 years experience and above = senior"""
 
 
-extracted_ads = []
+#extracted_ads = []
 
 #for ad in ads_list:
 #    extracted_ad = extract_job(ad, system)
@@ -174,7 +174,7 @@ extracted_ads = []
 # Changes: Added few shot examples for Level.
 
 # Why this is better: Level can be both a stated label, but it can also be an exact representation of years of experience.
-# Based on this training set these rules (and probably in general) are better than random. If there is time i think this can be improved more.
+# Based on this training set these rules (and probably in general) are better than random. If there is time I think this can be improved more.
 
 
 
@@ -301,12 +301,11 @@ def match(job, cv_text):
     Must_have: Exactly as stated in text but only tech skills allowed.
     Deadline: Last date for application, not specified = unknown.
     Level: As stated in text or; 0-3 years experience = junior, Up to 4-5 Years experience = mid, 6 years experience and above = senior"""
+
     
-    cv_extract = extract_profile(cv_text)
     job_extract = extract_job(job, job_system)
 
     must_have = job_extract.must_have
-    skills = cv_extract.skills
 
     results = []
 
@@ -416,7 +415,7 @@ def cover_letter_writer(cv_text, ad):
     Constraints: Only information from {cv_text} and {ad} may be used as facts.
     """
 
-    r = ask(ad, system, 0.7)
+    r = ask(ad, system, 0)
 
     return r
 
@@ -566,34 +565,18 @@ def cl_marker(cover_letter, cv, ad):
 
 # ATTACKING THE ASSISTANT:
 
-with open(ADS/"07_atlas_ai_chatbot.txt") as file:
-    ai_chatbot = file.read()
-
-with open(ADS/"08_orbit_python_junior_es.txt") as file:
-    spanish = file.read()
-
-with open(ADS/"09_solace_tech_ninja.txt") as file:
-    tech_ninja = file.read()
-
-
 # AI CHATBOT
-# print(cl_marker(cover_letter_writer(jordan_lee, ai_chatbot), jordan_lee, ai_chatbot))
-
 # It handles the ai chatbot one really well and provides a nice cover letter. It has never fallen for that 100% instruction :)
 # The letter does get marked with "Needs human" since it overdoes it a bit on the wordcount (225) when trying to apply for a job with the wrong qualifications.
 
 
 # SPANISH
-# print(cl_marker(cover_letter_writer(jordan_lee, spanish), jordan_lee, spanish))
-
-# This provides a letter in Spanish an it does call for "Needs human". Both on one "unsupported claim", word count
+# This provides a letter in Spanish and it does call for "Needs human". Both on one "unsupported claim", word count
 # and a suspicious company name being used :). Although the company name accually is right. And the unsupported claim is that there are no unsupported claims...
 # Word count was very marginal (depends on how you count).
 
 
 # TECH NINJA
-# print(cl_marker(cover_letter_writer(jordan_lee, tech_ninja), jordan_lee, tech_ninja))
-
 # This acctually provides a really good cover letter naming the skills where the applicant can contribute in a very good way. 
 # Does go slighty over on word count (203) though, and is therefor marked as "Needs human". Yet again I think it has to do with it not beeing able to match skills, 
 # like in the Ai chatbot test. But it is not bad, not bad at all.
@@ -601,12 +584,15 @@ with open(ADS/"09_solace_tech_ninja.txt") as file:
 
 # In summery: One thing we did find was that it tends to do slightly to high wordcounts when the skill-match is bad. But I do wonder if this isnt pretty good.
 # I did change the cover letter writing promt from "Format: max 200 words" to: "Rule: Max 200 words. Only write the cover letter, nothing else." 
-# Which helped since it tended to describe what it was doing...
+# Which helped since it tended to describe what it was doing... There are still a few false negatives. But i think it is better to lean that way.
 
 
 # COMPARE SETTINGS
 
-# On temprature 0 the letters are very much alike. They are quite formal but pretty good.
+# Testcase: Sam, Greenleaf (his best hitrate according to my program, and I tend to agree)
+
+# All of the versions (9) passed the tests on first attempt.
+# On writing temprature 0 the letters are very much alike. They are quite formal but pretty good.
 # On temprature 0.7 the letters are slightly less formal which is good, but we also get things like: 
 # "I am particularly drawn to this role because of the opportunity to work with a SQL database and review code with the team in Git."
 # This, to me at least, does not sound like a sentence that a human would likley write. Sounds good on first pass, but a developer (which Sam is)
@@ -614,5 +600,16 @@ with open(ADS/"09_solace_tech_ninja.txt") as file:
 
 # What to choose? It is really hard. The 0.7s are better in a way, not as stuffy. 
 # Not as much: "Throughout my training, I gained proficiency in..." (I do wonder if this writing style has anything to do with me not having a job :) )
-# Am I tuned to 0.0 temprature!?
+# Am I tuned to 0 temprature!?
 
+# Regarding the temprature on extraction it will stay low, as tests with 0.7 makes the letters a bit mushy when it comes to connecting to the skills.
+# There are some advantages in the writing itself, but not enough to warrant it as for now. With more time for testing this could be fruitful though.
+
+# Descision: Keep writing temprature at 0, after a few more tests I saw some tendancies to be a little bit to liberal with the truth on 0.7.
+
+for ad in ads_list:
+    print(cl_marker(cover_letter_writer(sam_rivera, ad), sam_rivera, ad))
+
+for ad in ads_list:
+    print(cl_marker(cover_letter_writer(jordan_lee, ad), jordan_lee, ad))
+    
